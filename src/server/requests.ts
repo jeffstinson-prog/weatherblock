@@ -11,6 +11,7 @@ import { validateRequest } from '../estimate/rules';
 import { facts } from '../facts';
 import type { Owner } from './auth';
 import { leadSource } from './booking';
+import { SOURCE_KEYS, sourceLine } from '../booking/sources';
 import { asOwner, asPublic, asService, dbErrorCode } from './db';
 import { config } from './env';
 import { details, inServiceArea, roofImageUrl, satelliteByAddress, signPlace, verifyPlace, type CheckedPlace } from './maps';
@@ -52,7 +53,7 @@ const Body = z.object({
     .default({ utm: {} }),
 });
 
-const UTM_KEYS = ['source', 'medium', 'campaign', 'referrer', 'landing'] as const;
+const UTM_KEYS = SOURCE_KEYS;
 
 export type Ballpark = { low: string; high: string; material: string };
 
@@ -312,6 +313,7 @@ export async function requestDetail(owner: Owner, id: string) {
     lat: (r.lat as number | null) ?? null,
     lng: (r.lng as number | null) ?? null,
     leadSource: r.lead_source as string,
+    foundUs: sourceLine(r.lead_source as string, r.utm as Record<string, unknown> | null),
     ownerNotes: (r.owner_notes as string | null) ?? '',
     closeReason: (r.close_reason as string | null) ?? '',
     remindedAt: isoOrNull(r.reminded_at),

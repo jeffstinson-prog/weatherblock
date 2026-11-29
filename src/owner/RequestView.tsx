@@ -14,6 +14,7 @@ interface Detail extends RequestRow {
   lat: number | null;
   lng: number | null;
   leadSource: string;
+  foundUs: string;
   ownerNotes: string;
   closeReason: string;
   remindedAt: string | null;
@@ -199,7 +200,7 @@ export default function RequestView(props: { id: string; businessName: string })
           <dt>Mobile</dt><dd><a href={`tel:${r.mobile}`}>{formatMobile(r.mobile)}</a></dd>
           <dt>Email</dt><dd>{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : 'Not given'}</dd>
           <dt>Home</dt><dd>{r.address}</dd>
-          <dt>Found us</dt><dd>{r.leadSource}</dd>
+          <dt>Found us</dt><dd>{r.foundUs || r.leadSource}</dd>
           <dt>Reference</dt><dd>{refLabel(r.ref)}</dd>
         </dl>
       </section>

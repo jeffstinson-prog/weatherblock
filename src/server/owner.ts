@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { AGES, MATERIALS, REASONS, RELATIONSHIPS, SOMEONE_HOME, labelOf } from '../booking/rules';
 import { TZ } from '../booking/format';
+import { sourceLine } from '../booking/sources';
 import { asOwner, dbErrorCode } from './db';
 import { bookingChanged, onMyWay } from './notify';
 import { forBooking, inspected } from './pipeline';
@@ -104,6 +105,8 @@ export async function detail(owner: Owner, id: string) {
     roof: `${labelOf(MATERIALS, r.roof_material as string)}, ${labelOf(AGES, r.roof_age as string).toLowerCase()}`,
     notes: (r.notes as string | null) ?? '',
     leadSource: r.lead_source as string,
+    // In words, with the campaign and the search words when an ad's link carried them.
+    foundUs: sourceLine(r.lead_source as string, r.utm as Record<string, unknown> | null),
     heardAbout: (r.heard_about as string | null) ?? '',
     referralCode: (r.referral_code as string | null) ?? '',
     referrerName: (r.referrer_name as string | null) ?? '',

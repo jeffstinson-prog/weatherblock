@@ -36,6 +36,7 @@ interface Detail {
   roof: string;
   notes: string;
   leadSource: string;
+  foundUs: string;
   heardAbout: string;
   referralCode: string;
   referrerName: string;
@@ -373,7 +374,7 @@ export default function BookingView(props: { id: string }) {
       <section aria-labelledby="src-h" class="panel">
         <h2 id="src-h">How they found us</h2>
         <p>
-          {b.leadSource}
+          {b.foundUs || b.leadSource}
           {b.referralCode && ` (code ${b.referralCode}${b.referrerName ? `, ${b.referrerName}` : ''})`}
           {b.heardAbout && `. Said: ${b.heardAbout}`}
         </p>
