@@ -73,6 +73,24 @@ test('the home page shows our own job photos and what customers wrote', async ({
   expect(errors).toEqual([]);
 });
 
+test('the about page says who is behind the company in one sentence, and names nobody', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.locator('.who')).toContainText(
+    'WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.',
+  );
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/Coffey|Stinson|runs the crews/);
+  expect(text).not.toMatch(/fortified/i);
+  // The public record and the reviews to check for yourself are still there.
+  await expect(page.getByRole('heading', { name: 'Check us yourself' })).toBeVisible();
+  // The help answer and the ad landing pages say the same thing.
+  await page.goto('/help/who-we-are/');
+  await expect(page.locator('main')).toContainText('owned and operated by a respected local builder and development company');
+  await page.goto('/lp/roof-repair/');
+  await expect(page.locator('.lp-points')).toContainText('a combined 25 years of experience');
+  expect(await page.locator('main').innerText()).not.toMatch(/Coffey|Stinson/);
+});
+
 test('menu opens and every link in it works', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone menu only');
   await page.goto('/');

@@ -17,7 +17,6 @@ describe('facts.yaml', () => {
     expect(has('credentials.warranty.workmanship')).toBe(false);
     expect(has('contact.phone')).toBe(true);
     expect(has('credentials.fortified.certified')).toBe(false);
-    expect(has('credentials.fortified.inProgress')).toBe(true);
   });
 
   it('fills placeholders inside fact values', () => {
@@ -25,10 +24,23 @@ describe('facts.yaml', () => {
     expect(facts.financing.disclosure).not.toContain('{{');
   });
 
-  it('derives owner and inspection wording', () => {
-    expect(facts.derived.ownerNames).toBe('Justin Coffey and JT Stinson');
-    expect(facts.derived.ownerRoles).toBe('Justin runs the crews.');
+  it('derives the inspection wording', () => {
     expect(facts.derived.bookLabel).toBe('Book a free inspection');
+  });
+
+  it('says who is behind the company in one sentence, without naming the owners', () => {
+    expect(facts.business.about).toBe(
+      'WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.',
+    );
+    for (const owner of facts.business.owners) {
+      for (const word of owner.name.split(' ')) expect(facts.business.about).not.toContain(word);
+    }
+    // Take the years figure away and the sentence that needs it is hidden, not left half said.
+    const none = parseFacts(yamlText.replace('experienceYears: 25', 'experienceYears: null'));
+    expect(none.business.about).toBe('');
+    // A renamed business carries through.
+    const renamed = parseFacts(yamlText.replace('name: WeatherBlock Roofing #', 'name: Harbor Roof Co #'));
+    expect(renamed.business.about).toMatch(/^Harbor Roof Co is owned and operated by /);
   });
 
   it('names the estimate page for what it gives: free, and "instant" only when it shows a ballpark', () => {

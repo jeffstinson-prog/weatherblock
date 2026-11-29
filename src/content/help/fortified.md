@@ -26,4 +26,4 @@ An independent FORTIFIED Evaluator documents the work. IBHS then issues a design
 
 Insurance discounts for a FORTIFIED roof may be available in North Carolina's beach and coastal areas. Ask your insurance agent.
 
-?{credentials.fortified.inProgress} We're working on our FORTIFIED certification. Since November 1, 2025, roofs paid for by the state's coastal roof grants have to be installed by a Certified FORTIFIED Roofing Contractor.
+Since November 1, 2025, roofs paid for by the state's coastal roof grants have to be installed by a Certified FORTIFIED Roofing Contractor.

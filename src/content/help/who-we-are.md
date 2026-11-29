@@ -2,7 +2,8 @@
 question: Who owns {{business.name}}?
 topic: About us
 order: 10
+requires: [business.about]
 related: [contact-us, reviews]
-keywords: [owner, owners, justin, jt, local, family]
+keywords: [owner, owners, owned, local, builder, company, experience, who]
 ---
-{{derived.ownerNames}}. {{derived.ownerRoles}} We're based in {{business.city}}, {{business.state}}.
+{{business.about}} We're based in {{business.city}}, {{business.state}}.

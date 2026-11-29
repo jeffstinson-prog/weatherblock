@@ -59,7 +59,7 @@ const calledBack: LandingPoint = { icon: 'phone-call', title: `A call ${callback
 const local: LandingPoint = {
   icon: 'map-pin',
   title: `Based in ${business.city}`,
-  text: `${business.name} is owned by ${d.ownerNames}. We serve ${serviceArea.short}.`,
+  text: `${business.about ? `${business.about} ` : ''}We serve ${serviceArea.short}.`,
 };
 const financed: LandingPoint[] = has('financing.url')
   ? [{ icon: 'wallet', title: 'Financing', text: `See offers through ${financing.provider}, a third-party financing service. The lender sets approval, rates and terms.` }]

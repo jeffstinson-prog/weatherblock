@@ -10,7 +10,11 @@ export const FactsSchema = z.strictObject({
     name: z.string().trim().min(1),
     shortName: text(),
     legalName: text(),
-    owners: z.array(z.strictObject({ name: z.string().trim().min(1), role: text() })).default([]),
+    // Who is behind the company, in one sentence. What the site says instead of naming the owners.
+    about: text(),
+    // The one number of years the site may state, and only as experience. Never as years in business.
+    experienceYears: z.number().int().positive().nullable().default(null),
+    owners: z.array(z.strictObject({ name: z.string().trim().min(1) })).default([]),
     city: text(),
     state: text(),
     zip: text(),
@@ -58,7 +62,6 @@ export const FactsSchema = z.strictObject({
     certifications: z.array(z.string().trim().min(1)).default([]),
     fortified: z.strictObject({
       certified: z.boolean().default(false),
-      inProgress: z.boolean().default(false),
     }),
     drone: z.strictObject({ part107: text() }),
   }),
@@ -152,10 +155,6 @@ export type FactsInput = z.infer<typeof FactsSchema>;
 
 /** Values computed from the facts, for use in text as {{derived.*}}. */
 export interface Derived {
-  /** "Justin Coffey and JT Stinson" */
-  ownerNames: string;
-  /** "Justin runs the crews." (one sentence per owner with a role) */
-  ownerRoles: string;
   /** "a free inspection" or "an inspection" */
   anInspection: string;
   /** "the free inspection" or "the inspection" */

@@ -97,6 +97,39 @@ describe('a shared link shows the logo', () => {
   });
 });
 
+describe('who is behind the company', () => {
+  const rel = (f: string) => f.replace(root, '');
+  it('the about page says it in the owners\' one sentence, and says nothing about FORTIFIED', () => {
+    const about = visibleText(readFileSync(join(root, 'about', 'index.html'), 'utf8'));
+    expect(facts.business.about).not.toBe('');
+    expect(about).toContain(facts.business.about);
+    expect(about).not.toMatch(/fortified/i);
+  });
+  it('no public page names the owners', () => {
+    const words = facts.business.owners.flatMap((o) => o.name.split(' ')).filter((w) => w.length > 3);
+    expect(words.length).toBeGreaterThan(1);
+    // Two pages are not public reading: the customer's private page lists the team for someone
+    // who has booked, and the owner app is the owners' own.
+    const open = pages(root).filter((f) => !/^\/(b|app)\//.test(rel(f)));
+    expect(open.length).toBeGreaterThan(30);
+    const naming = open.filter((f) => words.some((w) => readFileSync(f, 'utf8').includes(w)));
+    expect(naming.map(rel)).toEqual([]);
+  });
+  it('no page says we are working on a certification', () => {
+    const saying = pages(root).filter((f) => /working (on|toward)[^.]{0,60}(fortified|certif)/i.test(visibleText(readFileSync(f, 'utf8'))));
+    expect(saying.map(rel)).toEqual([]);
+  });
+  it('the years of experience appear only as the facts state them', () => {
+    const years = facts.business.experienceYears;
+    expect(years).not.toBeNull();
+    for (const file of pages(root)) {
+      const text = visibleText(readFileSync(file, 'utf8'));
+      for (const m of text.matchAll(/(\d+)\+? years of experience/g)) expect(`${rel(file)}: ${m[0]}`).toBe(`${rel(file)}: ${years} years of experience`);
+      expect(text, rel(file)).not.toMatch(/years in business|in business (for|since)/i);
+    }
+  });
+});
+
 describe('job photos and review quotes on the built pages', () => {
   const decode = (t: string) => t.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const home = readFileSync(join(root, 'index.html'), 'utf8');

@@ -11,11 +11,19 @@ business:
   name: WeatherBlock Roofing # the one place the business name lives
   shortName: WeatherBlock # the owner app's name under its icon on a phone. Blank: the name above.
   legalName: WeatherBlock Roofing Incorporated # NC business corporation, SOSID 2997840, formed 2025-03-02
+  # Who is behind the company, in JT's words (November 29, 2026). The about page, the ad
+  # landing pages, the help center and the assistant say this. They do not name the owners.
+  about: >-
+    {{business.name}} is owned and operated by a respected local builder and development
+    company with a combined {{business.experienceYears}} years of experience.
+  # The one number of years the site may state, and only as experience. Never as years in
+  # business: this company was formed in 2025. Blank (null): no years claim anywhere.
+  experienceYears: 25
+  # Not shown on the public site (JT, November 29, 2026). A customer who has booked sees
+  # these names under "Your team" on their private page.
   owners:
     - name: Justin Coffey
-      role: runs the crews # finishes the sentence "Justin ..."
     - name: JT Stinson
-      role: ""
   # Town only. The principal office on file with the state is a home address,
   # so the street stays off the site.
   city: Ocean Isle Beach
@@ -90,9 +98,11 @@ credentials:
   warranty:
     workmanship: "" # e.g. "5 years on our labor". Blank: no warranty claim.
   certifications: [] # e.g. ["GAF Certified Contractor"]. Empty: no certification claims.
+  # true once we are a Certified FORTIFIED Roofing Contractor. Until then the site says nothing
+  # about our own certification (JT, November 29, 2026); the grants answer says we don't install
+  # grant-funded roofs, which need a certified contractor.
   fortified:
     certified: false
-    inProgress: true # working on FORTIFIED certification
   drone:
     part107: "" # name of the FAA Part 107 certificate holder. Blank: not mentioned.
 

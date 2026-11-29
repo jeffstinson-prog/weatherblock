@@ -30,4 +30,4 @@ How they work:
 - A Certified FORTIFIED Roofing Contractor has to install the roof, and an independent FORTIFIED Evaluator documents the work.
 - You pay the roofer. NCIUA pays the grant to you after it gets the FORTIFIED certificate, the roofer's final invoice and your W-9. The grant is currently treated as taxable income.
 
-?{credentials.fortified.inProgress} We're working on our FORTIFIED certification. Until we have it, we can't install a grant-funded roof. We can still do {{derived.anInspection}} and tell you what we find.
+!{credentials.fortified.certified} We don't install grant-funded roofs. We can still do {{derived.anInspection}} and tell you what we find.

@@ -71,11 +71,11 @@ Each of these is blank or unconfirmed, and the site hides whatever depends on it
 - [ ] NC license number, and whose name it's under.
 - [ ] Liability insurance (carrier and limit), workers' comp.
 - [ ] Workmanship warranty; any manufacturer certifications.
-- [ ] FORTIFIED: when the certification comes through, set `fortified.certified: true`. The grant and FORTIFIED answers change with it.
+- [ ] FORTIFIED: when the certification comes through, set `fortified.certified: true`. Until then the site says nothing about our own certification, and never that we're working on it (JT, November 29). The grants answer says we don't install grant-funded roofs, since those need a certified contractor; that line goes away with the certification.
 - [ ] Who flies the drone, and their FAA Part 107 certificate.
 - [ ] How long a visit takes.
 - [ ] Confirm nobody needs to be home for a drone inspection. The site says so now (`inspection.homeNotRequired`).
-- [ ] JT's role, if you want one shown next to "Justin runs the crews".
+- [x] Who is behind the company (`business.about`): "owned and operated by a respected local builder and development company with a combined 25 years of experience" (JT, November 29). The about page, the ad landing pages, the help center and the assistant say that sentence and do not name the owners. The 25 is the only number of years the site may state, and only as experience (`business.experienceYears`).
 - [ ] The Google rating: 5.0 from 11 reviews, checked November 29. Update `reviews.google` and its date when it changes. Five of the reviews are quoted on the site (`reviews.google.quotes`); when a new one comes in that you like, tell me and I'll add it, word for word.
 - [ ] Job photos, each with the homeowner's OK. Five from the Google listing are on the site (November 29, on JT's word): the beach house during and after, the porch house with tarps over the shrubs, the new build and the green roof. Confirm each homeowner is fine with their house on the website, or tell me which to pull. Send more whenever you have them: a finished roof, and the same roof before, is the pair that sells.
 - [ ] Logo vector files (SVG, AI, EPS or PDF).
@@ -105,7 +105,7 @@ Checked November 29. The listing is where the site's review count, quotes and fi
 - [ ] **Website link.** Use `https://weatherblockroofingnc.com/?utm_source=google&utm_medium=gbp`. Leads from the listing then show as "Google Business Profile" in the owner app's Reports.
 - [ ] **Description.** It's empty. A draft from the facts (Google allows 750 characters and no links):
 
-  > WeatherBlock Roofing is a local roofing company in Ocean Isle Beach, owned by Justin Coffey and JT Stinson. We repair and replace roofs across Brunswick County, North Carolina. Every job starts with a free roof inspection. We inspect by drone, so there's no foot traffic on your shingles until repairs or a replacement call for it, and you don't have to be home. You get photos and a written estimate. For storm damage, we document it with photos and a written estimate, and you file the claim with your insurance company. Book a two-hour inspection window on our website in about a minute, or call us.
+  > WeatherBlock Roofing is a roofing company in Ocean Isle Beach, owned and operated by a respected local builder and development company with a combined 25 years of experience. We repair and replace roofs across Brunswick County, North Carolina. Every job starts with a free roof inspection. We inspect by drone, so there's no foot traffic on your shingles until repairs or a replacement call for it, and you don't have to be home. You get photos and a written estimate. For storm damage, we document it with photos and a written estimate, and you file the claim with your insurance company. Book a two-hour inspection window on our website in about a minute, or call us.
 
 - [ ] **Services.** None listed. Add roof replacement, roof repair, roof inspection and storm damage repair.
 - [ ] **Booking link.** Add `https://weatherblockroofingnc.com/book/?utm_source=google&utm_medium=gbp` as the appointment link, if the listing offers one.
