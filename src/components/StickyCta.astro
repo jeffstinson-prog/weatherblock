@@ -6,11 +6,17 @@
 import Icon from './Icon.astro';
 import { facts, telHref } from '../facts';
 
+interface Props {
+  /** Where the main button goes. A landing page points it at its own form. */
+  href?: string;
+  label?: string;
+}
+const { href = '/book/', label = facts.derived.bookLabel } = Astro.props;
 const tel = telHref();
 ---
 
 <div class="sticky-cta" data-sticky-cta inert>
-  <a class="btn" href="/book/">{facts.derived.bookLabel}</a>
+  <a class="btn" href={href} data-start={href.startsWith('#') ? '' : undefined}>{label}</a>
   {tel && (
     <a class="btn secondary call" href={tel} aria-label={`Call ${facts.contact.phone}`}>
       <Icon name="phone" size={20} />

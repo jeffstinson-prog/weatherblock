@@ -57,11 +57,11 @@ export async function reports(owner: Owner, days = 90) {
     const span = Math.min(Math.max(days, 7), 730);
     const rows = await tx`
       with contacts as (
-        select mobile, created_at, lead_source from wb.estimate_requests
-        union all select mobile, created_at, lead_source from wb.bookings
+        select mobile, created_at, lead_source, coalesce(utm ->> 'campaign', '') as campaign from wb.estimate_requests
+        union all select mobile, created_at, lead_source, coalesce(utm ->> 'campaign', '') from wb.bookings
       ),
       firsts as (
-        select distinct on (mobile) mobile, created_at as first_at, lead_source
+        select distinct on (mobile) mobile, created_at as first_at, lead_source, campaign
         from contacts order by mobile, created_at
       ),
       reach as (
@@ -74,7 +74,7 @@ export async function reports(owner: Owner, days = 90) {
         from wb.bookings b left join wb.estimates e on e.booking_id = b.id
         group by b.mobile
       )
-      select f.mobile, f.lead_source, coalesce(r.booked, false) as booked, coalesce(r.inspected, false) as inspected,
+      select f.mobile, f.lead_source, f.campaign, coalesce(r.booked, false) as booked, coalesce(r.inspected, false) as inspected,
              coalesce(r.sent, false) as sent, coalesce(r.won, false) as won, coalesce(r.won_cents, 0)::bigint as won_cents
       from firsts f left join reach r on r.mobile = f.mobile
       where f.first_at > now() - make_interval(days => ${span})`;
@@ -90,10 +90,13 @@ export async function reports(owner: Owner, days = 90) {
              percentile_cont(0.5) within group (order by extract(epoch from (called_at - created_at)) / 60) as median
       from wb.estimate_requests
       where called_at is not null and called_at >= created_at and created_at > now() - make_interval(days => ${span})`;
-    const sources = new Map<string, { source: string; leads: number; booked: number; won: number; wonCents: number }>();
+    // One line per source, and per campaign within it when the link said which campaign.
+    const sources = new Map<string, { source: string; campaign: string; leads: number; booked: number; won: number; wonCents: number }>();
     for (const r of rows) {
-      const key = (r.lead_source as string) || 'direct';
-      const s = sources.get(key) ?? { source: key, leads: 0, booked: 0, won: 0, wonCents: 0 };
+      const source = (r.lead_source as string) || 'direct';
+      const campaign = (r.campaign as string) || '';
+      const key = `${source}|${campaign}`;
+      const s = sources.get(key) ?? { source, campaign, leads: 0, booked: 0, won: 0, wonCents: 0 };
       s.leads++;
       if (r.booked) s.booked++;
       if (r.won) {

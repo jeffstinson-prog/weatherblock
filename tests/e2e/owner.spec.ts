@@ -141,7 +141,7 @@ test('estimate requests: who to call, the roof sheet, and booking a time for the
       startedAt: Date.now() - 60_000,
       address: place,
       contact: { name: 'Quinn Caller', mobile: '910 555 4301', email: '' },
-      source: { utm: { source: 'google', medium: 'cpc' } },
+      source: { utm: { source: 'google', medium: 'cpc', campaign: 'roof-repair', term: 'roof leak repair' } },
     },
   });
   expect(res.status(), await res.text()).toBe(201);
@@ -162,7 +162,8 @@ test('estimate requests: who to call, the roof sheet, and booking a time for the
   await expect(page.getByRole('heading', { name: 'Quinn Caller', level: 1 })).toBeVisible();
   await expect(page.locator('.roof-sheet')).toContainText('About 2,250 square feet, 22.5 squares');
   await expect(page.locator('.roof-sheet')).toContainText('$10,100 to $11,700');
-  await expect(page.locator('.kv').getByText('google_cpc')).toBeVisible();
+  // Where they came from, in words: the ad, its campaign and what they searched for.
+  await expect(page.locator('.kv').getByText('Google ads, campaign roof-repair, searched for roof leak repair')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Text them the booking link' })).toHaveAttribute('href', /^sms:\+19105554301\?&body=.*estimate%2Fbook%2F%23r%3D/);
   await expectAccessible(page);
   await expectNoSideScroll(page);
@@ -231,15 +232,15 @@ test('home: the numbers, marking a call done from the card, and turning on notif
   await shot(page, 'home');
 
   // The same card lives in More, with the alert settings.
-  await page.getByRole('link', { name: 'More' }).click();
+  await page.getByRole('link', { name: 'More', exact: true }).click();
   await expect(page.locator('.push-card')).toBeVisible();
-  await page.getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.locator('.home-hello h1')).toBeVisible();
 });
 
 test('availability: a day off, and a bad window is refused with a reason', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'More' }).click();
+  await page.getByRole('link', { name: 'More', exact: true }).click();
   await page.getByRole('link', { name: 'Inspection availability' }).click();
   await expect(page.getByRole('heading', { name: 'Availability', level: 1 })).toBeVisible();
   await expectAccessible(page);
@@ -261,7 +262,7 @@ test('availability: a day off, and a bad window is refused with a reason', async
 
 test('referral codes and the CSV export', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'More' }).click();
+  await page.getByRole('link', { name: 'More', exact: true }).click();
   await page.getByRole('link', { name: 'Referral codes' }).click();
   await page.getByLabel('Code').fill('beach9');
   await page.getByLabel('Name').fill('Beach Realty');
@@ -354,7 +355,7 @@ test('a lead from a phone call, worked from their customer page', async ({ page 
 
 test('customers: search, filters and the board', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'Customers' }).click();
+  await page.getByRole('link', { name: 'Customers', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Customers', level: 1 })).toBeVisible();
   await page.getByLabel('Search customers').fill('Avery');
   const row = page.locator('.cust-row', { hasText: 'Avery Newlead' });
@@ -478,8 +479,8 @@ test('the schedule: who does each inspection, and visit photos the customer can 
 
 test('team, reports, and the app on a computer', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Team' }).click();
+  await page.getByRole('link', { name: 'More', exact: true }).click();
+  await page.getByRole('link', { name: 'Team', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Team', level: 1 })).toBeVisible();
   await expect(page.locator('.person-card', { hasText: 'Justin Coffey' })).toBeVisible();
   await expectAccessible(page);
@@ -511,4 +512,19 @@ test('team, reports, and the app on a computer', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Schedule', level: 1 })).toBeVisible();
   await expectAccessible(page);
   await shot(page, 'desktop-schedule');
+});
+
+test('ad links: each landing page with the tagged link to give an ad', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'More', exact: true }).click();
+  await page.getByRole('link', { name: 'Ad links and landing pages' }).click();
+  await expect(page.getByRole('heading', { name: 'Ad links', level: 1 })).toBeVisible();
+  await expect(page.locator('.ad-link')).toHaveCount(4);
+  const card = page.locator('.ad-link', { hasText: 'Storm damage roof inspection' });
+  await expect(card.getByText('https://weatherblockroofingnc.com/lp/storm-damage/?utm_source=google&utm_medium=cpc&utm_campaign=storm-damage')).toBeVisible();
+  await expect(card.getByText('https://weatherblockroofingnc.com/lp/storm-damage/?utm_source=facebook&utm_medium=paid_social&utm_campaign=storm-damage')).toBeVisible();
+  await expect(card.getByRole('link', { name: /See the page/ })).toHaveAttribute('href', '/lp/storm-damage/');
+  await expectAccessible(page);
+  await expectNoSideScroll(page);
+  await shot(page, 'ad-links');
 });

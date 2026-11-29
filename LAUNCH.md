@@ -86,13 +86,15 @@ Each of these is blank or unconfirmed, and the site hides whatever depends on it
 
 ## 3b. Estimate requests and ads
 
-The estimate page is built to be the page an ad points to: one job, no menu, a phone number, and every request lands with you first.
+Each ad gets its own landing page at `/lp/...`: the ad's promise as the headline, the form on the first screen, no menu, a phone number, and every request lands with you first. Four are ready: a free roof inspection, a new roof, storm damage and roof repair. The links to give each ad are in the owner app: More, Ad links.
 
-- [ ] Alerts need the accounts in section 1: Resend for email, Twilio for texts, and you two added as owners with your mobile numbers. Until then requests are saved and wait in the owner app.
+- [ ] Alerts: email (Resend) is on and you're both added as owners. Texts wait on Twilio (section 2). Until then, alerts come by email and by phone notification from the owner app.
 - [ ] Decide who calls, and how fast. A request nobody has called gets one reminder after half an hour, between 8 am and 8 pm.
-- [ ] Point each ad at the estimate page with a tag, so every request and booking shows where it came from: `https://weatherblockroofingnc.com/estimate/?utm_source=google&utm_medium=cpc&utm_campaign=roof-estimate` (use `facebook` and `paid_social` for Facebook and Instagram).
-- [ ] Ad wording that matches the page, so Google and Facebook approve it and people get what they were promised. For example: "Free roof estimate in Brunswick County. Start with your address." or "Thinking about a new roof? Enter your address and we'll call to set up a free estimate." Leave out "instant", "price in seconds" and anything about insurance paying, unless `estimate.showBallpark` is on and the page really shows a range.
-- [ ] Counting results inside Google Ads or Facebook takes their tracking code on the site. The site has none today, and the privacy page says so. Tell me when you want it: the privacy page and the site's security settings change with it.
+- [ ] Point each ad at its landing page, using the link from the owner app (More, Ad links). The link carries a tag, so every request and booking shows which campaign it came from, for example `https://weatherblockroofingnc.com/lp/storm-damage/?utm_source=google&utm_medium=cpc&utm_campaign=storm-damage`. Google also adds its own click number to every ad click; the site keeps it with the lead.
+- [ ] Ad wording that matches the page, so Google and Facebook approve it and people get what they were promised. Use the page's own headline: "Free roof inspection in Brunswick County", "Need a new roof? Start with a free estimate.", "Storm damage? Get your roof checked, free.", "Roof leak or missing shingles? We'll take a look, free." Leave out "instant", "price in seconds" and anything about insurance paying.
+- [ ] The facts that make an ad page convince: the NC license number, liability insurance, a workmanship warranty and real job photos (section 3). Each one appears on the pages the day it's in `facts.yaml`.
+- [ ] Watch what the ads bring: Reports in the owner app lists leads, booked visits, won jobs and money won for each source and campaign.
+- [ ] Counting results inside Google Ads or Facebook itself (so their systems can aim for leads, not clicks) takes their tracking code on the site. The site has none today, and the privacy page says so. Tell me when you have the ad accounts and want it: the privacy page and the site's security settings change with it.
 
 ## 4. Moving the domain off the temp site (DNS: I'll ask before each change)
 

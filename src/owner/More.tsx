@@ -71,6 +71,7 @@ export default function More(props: { businessName: string }) {
           { href: '#/crews', label: 'Crews', icon: 'hard-hat' },
           { href: '#/availability', label: 'Inspection availability', icon: 'calendar-clock' },
           { href: '#/referrals', label: 'Referral codes', icon: 'share-2' },
+          { href: '#/adlinks', label: 'Ad links and landing pages', icon: 'link' },
           { href: '#/questions', label: 'Questions people asked the assistant', icon: 'circle-help' },
         ].map((l) => (
           <li key={l.href}>

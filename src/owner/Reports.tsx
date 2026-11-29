@@ -9,7 +9,7 @@ interface Data {
   days: number;
   leads: number;
   funnel: { step: string; n: number }[];
-  sources: { source: string; leads: number; booked: number; won: number; wonCents: number }[];
+  sources: { source: string; campaign: string; leads: number; booked: number; won: number; wonCents: number }[];
   wonByMonth: { month: string; count: number; cents: number }[];
   pipeline: { count: number; cents: number };
   medianMinutesToCall: number | null;
@@ -121,8 +121,8 @@ export default function Reports() {
           <ul class="reset-list bars">
             {data.sources.map((s) => (
               <BarRow
-                key={s.source}
-                name={sourceLabel(s.source)}
+                key={`${s.source}|${s.campaign}`}
+                name={`${sourceLabel(s.source)}${s.campaign ? `: ${s.campaign}` : ''}`}
                 figure={`${s.leads} lead${s.leads === 1 ? '' : 's'}`}
                 value={s.leads}
                 max={maxSource}

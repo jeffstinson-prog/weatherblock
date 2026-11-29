@@ -12,6 +12,7 @@ import {
   type Draft,
   type Errors,
 } from '../booking/rules';
+import { SOURCE_KEYS } from '../booking/sources';
 import { facts } from '../facts';
 import { asPublic, dbErrorCode } from './db';
 import { config } from './env';
@@ -169,9 +170,16 @@ const SOCIAL_HOSTS = /(^|\.)(facebook|instagram|nextdoor|x|twitter|tiktok|youtub
 
 /** Where a booking came from, in a few words. A valid referral code wins (decided in the database). */
 export function leadSource(source: BookingBody['source']): string {
-  if (source.viaAssistant) return 'assistant';
   const utm = source.utm;
+  // A tagged link or an ad wins, even if they then booked through the assistant
+  // (that is kept on its own, as via_assistant), so an ad gets credit for its bookings.
   if (utm.source) return `${utm.source}${utm.medium ? `_${utm.medium}` : ''}`.toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40);
+  // An ad click with no campaign tag on its link: the click ID still says whose ad it was.
+  // Without this, a Google ad click would count as an ordinary search.
+  if (utm.gclid || utm.gbraid || utm.wbraid) return 'google_cpc';
+  if (utm.msclkid) return 'bing_cpc';
+  if (utm.fbclid) return 'facebook';
+  if (source.viaAssistant) return 'assistant';
   if (source.heardAbout) return `said_${source.heardAbout}`.slice(0, 40);
   if (utm.referrer) {
     const host = utm.referrer.toLowerCase();
@@ -182,7 +190,7 @@ export function leadSource(source: BookingBody['source']): string {
   return 'direct';
 }
 
-const UTM_KEYS = ['source', 'medium', 'campaign', 'referrer', 'landing'] as const;
+const UTM_KEYS = SOURCE_KEYS;
 
 export type CreateResult =
   | { ok: true; booking: BookingSummary; token: string; manageUrl: string; existing: boolean; mobile: string; email: string; body: BookingBody }

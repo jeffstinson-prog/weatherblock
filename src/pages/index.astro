@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import BookCall from '../components/BookCall.astro';
 import HowItWorks from '../components/HowItWorks.astro';
+import NextTimes from '../components/NextTimes.astro';
 import Icon from '../components/Icon.astro';
 import Stars from '../components/Stars.astro';
 import type { IconName } from '../icons/data';
@@ -96,25 +97,7 @@ const trust: { icon: IconName; text: string }[] = [
       </div>
 
       <div class="hero-side">
-        <section class="times" aria-labelledby="times-h" data-next-times data-state="loading">
-          <h2 id="times-h">
-            <span class="live" aria-hidden="true"></span>
-            Next open times
-          </h2>
-          <ul class="times-list" data-times-list>
-            <li class="ghost-row" aria-hidden="true"></li>
-            <li class="ghost-row" aria-hidden="true"></li>
-            <li class="ghost-row" aria-hidden="true"></li>
-          </ul>
-          <template data-arrow><Icon name="arrow-right" size={18} /></template>
-          <p class="times-foot">
-            <span class="times-note">{inspection.windowHours} hour arrival windows{inspection.free ? '. Free.' : '.'}</span>
-            <a class="more-link" href="/book/">
-              See all times
-              <Icon name="arrow-right" size={18} />
-            </a>
-          </p>
-        </section>
+        <NextTimes />
       </div>
     </div>
   </section>
@@ -305,85 +288,6 @@ const trust: { icon: IconName; text: string }[] = [
   <BookCall />
 </Base>
 
-<script>
-  // The hero's "Next open times": the three soonest windows, straight from the
-  // booking calendar. Tapping one starts a booking with that time already picked.
-  // A tab left open loads them again when it's shown after a few minutes.
-  import { dayKey, shortDay, windowLabel } from '../booking/format';
-  import { STALE_MS, stillAhead, whenShownAgain } from '../booking/fresh';
-
-  interface Slot {
-    id: string;
-    startsAt: string;
-    endsAt: string;
-  }
-
-  const card = document.querySelector<HTMLElement>('[data-next-times]');
-  const list = card?.querySelector<HTMLElement>('[data-times-list]');
-  const arrow = card?.querySelector<HTMLTemplateElement>('template[data-arrow]')?.content.firstElementChild;
-  if (card && list) {
-    // "Today" and "Tomorrow" are worked out each time the list is drawn, so they're right after midnight too.
-    const dayLabel = (iso: string) => {
-      const today = dayKey(new Date().toISOString());
-      const tomorrow = dayKey(new Date(Date.now() + 86_400_000).toISOString());
-      return dayKey(iso) === today ? 'Today' : dayKey(iso) === tomorrow ? 'Tomorrow' : shortDay(iso);
-    };
-
-    const row = (s: Slot) => {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = '/book/';
-      a.dataset.slot = JSON.stringify({ id: s.id, startsAt: s.startsAt, endsAt: s.endsAt });
-      const day = document.createElement('span');
-      day.className = 'd';
-      day.textContent = dayLabel(s.startsAt);
-      const time = document.createElement('span');
-      time.className = 't';
-      time.textContent = windowLabel(s.startsAt, s.endsAt);
-      a.append(day, time);
-      if (arrow) a.append(arrow.cloneNode(true));
-      li.append(a);
-      return li;
-    };
-
-    let loadedAt = 0;
-    const load = () => {
-      loadedAt = Date.now();
-      fetch('/api/slots', { headers: { accept: 'application/json' }, cache: 'no-store' })
-        .then((r) => (r.ok ? (r.json() as Promise<{ slots: Slot[] }>) : Promise.reject(new Error('no times'))))
-        .then(({ slots }) => {
-          const open = stillAhead(slots);
-          if (open.length === 0) throw new Error('no times');
-          list.replaceChildren(...open.slice(0, 3).map(row));
-          card.dataset.state = 'ready';
-        })
-        .catch(() => {
-          const li = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = '/book/';
-          a.textContent = 'See open times on the booking page';
-          li.append(a);
-          list.replaceChildren(li);
-          card.dataset.state = 'none';
-        });
-    };
-    load();
-    whenShownAgain(() => {
-      if (Date.now() - loadedAt > STALE_MS) load();
-    });
-
-    list.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-slot]');
-      if (!a) return;
-      try {
-        sessionStorage.setItem('slot-handoff-v1', a.dataset.slot!);
-      } catch {
-        // Private browsing: the booking page still opens, just without the time picked.
-      }
-    });
-  }
-</script>
-
 <style>
   /* Hero */
   .hero {
@@ -474,130 +378,6 @@ const trust: { icon: IconName; text: string }[] = [
     color: var(--ink);
   }
 
-  /* Next open times */
-  .times {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xl);
-    padding: 1.15rem;
-    box-shadow: var(--shadow-3);
-  }
-  .times h2 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 0.15rem 0.2rem 0.85rem;
-  }
-  /* A small green light: these times are read from the calendar as the page opens. */
-  .live {
-    position: relative;
-    width: 0.55rem;
-    height: 0.55rem;
-    margin-inline: 0.15rem 0.1rem;
-    border-radius: 50%;
-    background: #2f9e7f;
-  }
-  .live::after {
-    content: '';
-    position: absolute;
-    inset: -0.3rem;
-    border-radius: 50%;
-    border: 2px solid #2f9e7f;
-    opacity: 0;
-    animation: ping 2.4s ease-out infinite;
-  }
-  @keyframes ping {
-    0% {
-      transform: scale(0.5);
-      opacity: 0.7;
-    }
-    70%,
-    100% {
-      transform: scale(1.15);
-      opacity: 0;
-    }
-  }
-  .times-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .times-list :global(li) {
-    min-height: 3.5rem;
-  }
-  .times-list :global(a) {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    padding: 0.6rem 0.9rem 0.6rem 1rem;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-m);
-    color: var(--ink);
-    text-decoration: none;
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease,
-      transform 0.15s ease;
-  }
-  .times-list :global(a:hover) {
-    border-color: var(--brand);
-    background: var(--brand-soft);
-  }
-  .times-list :global(a:active) {
-    transform: scale(0.99);
-  }
-  .times-list :global(.d) {
-    font-weight: 700;
-  }
-  .times-list :global(.t) {
-    color: var(--ink-2);
-  }
-  .times-list :global(.icon) {
-    color: var(--link);
-  }
-  .ghost-row {
-    border-radius: var(--radius-m);
-    background: linear-gradient(100deg, var(--sand) 30%, var(--paper) 50%, var(--sand) 70%);
-    background-size: 300% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
-  }
-  @keyframes shimmer {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0 0;
-    }
-  }
-  .times-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin: 0.6rem 0.2rem 0;
-    font-size: var(--text-s);
-  }
-  .times-note {
-    color: var(--muted);
-  }
-  /* The list is filled in by script; without it, the buttons above do the job. */
-  @media (scripting: none) {
-    .times {
-      display: none;
-    }
-  }
-
   /* A tilted roof plane behind the card, for depth. */
   .hero-side {
     position: relative;
@@ -647,9 +427,6 @@ const trust: { icon: IconName; text: string }[] = [
     .trust {
       grid-template-columns: repeat(2, minmax(0, max-content));
       gap: 0.6rem 2rem;
-    }
-    .times {
-      padding: 1.5rem;
     }
   }
 

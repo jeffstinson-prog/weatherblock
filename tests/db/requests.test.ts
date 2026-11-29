@@ -301,6 +301,8 @@ describe('the owner app', () => {
 
     const detail = await q.requestDetail(owner, first.id);
     expect(detail).toMatchObject({ status: 'called', ownerNotes: 'Wants a call after 5.', leadSource: 'google_cpc', canMeasure: true });
+    // In words for the owners, with the campaign the ad's link named.
+    expect(detail!.foundUs).toBe('Google ads, campaign roof-estimate');
     expect(detail!.calledAt).not.toBeNull();
     expect(detail!.roofSheet).toMatchObject({ pitch: '6/12' });
     expect(detail!.link).toMatch(/\/estimate\/book\/#r=[A-Za-z0-9_-]{43}$/);
@@ -388,5 +390,22 @@ describe('the scheduled job', () => {
     // The emailed link still works: the address just counts as typed now.
     const prefill = (await q.requestDetail(owner, saved.id))!.prefill;
     expect(prefill.place).toEqual({ text: TEST_HOUSE, typed: true });
+  });
+});
+
+describe('estimate request: which ad it came from', () => {
+  it('keeps the click ID, the search words and the landing page, and counts an untagged Google ad click as an ad', async () => {
+    const made = await q.createRequest(
+      body({
+        address: await picked(),
+        source: { utm: { gclid: 'Cj0KCQ-test_123', term: 'roof repair near me', landing: '/lp/roof-repair/', referrer: 'www.google.com', junk: 'dropped' } },
+      }),
+    );
+    if (!made.ok) throw new Error(made.message);
+    const saved = await row(made.ref);
+    expect(saved.lead_source).toBe('google_cpc');
+    expect(saved.utm).toEqual({ gclid: 'Cj0KCQ-test_123', term: 'roof repair near me', landing: '/lp/roof-repair/', referrer: 'www.google.com' });
+    const detail = await q.requestDetail(owner, saved.id as string);
+    expect(detail!.foundUs).toBe('Google ads, searched for roof repair near me');
   });
 });

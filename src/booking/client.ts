@@ -1,5 +1,6 @@
 // Talking to the server, and keeping a half-done booking on the phone.
 import type { Draft } from './rules';
+import { SOURCE_KEYS } from './sources';
 
 export interface Slot {
   id: string;
@@ -124,7 +125,7 @@ export function readSource(): { utm: Record<string, string>; referralCode: strin
     const raw = localStorage.getItem('found-us-v1');
     if (raw) {
       const s = JSON.parse(raw) as Record<string, string | number>;
-      for (const k of ['source', 'medium', 'campaign', 'referrer', 'landing']) {
+      for (const k of SOURCE_KEYS) {
         const v = s[k];
         if (typeof v === 'string' && v) out.utm[k] = v.slice(0, 200);
       }

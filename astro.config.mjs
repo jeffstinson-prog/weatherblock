@@ -24,8 +24,8 @@ export default defineConfig({
   integrations: [
     preact(),
     sitemap({
-      // Private pages, and the booking form's second front door (the same form as /book/).
-      filter: (page) => !/^\/(app|b|r|api|estimate\/book)(\/|$)/.test(new URL(page).pathname),
+      // Private pages, the booking form's second front door (the same form as /book/), and the ad landing pages.
+      filter: (page) => !/^\/(app|b|r|api|lp|estimate\/book)(\/|$)/.test(new URL(page).pathname),
     }),
   ],
   security: {
