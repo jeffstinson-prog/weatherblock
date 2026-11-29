@@ -62,6 +62,14 @@ const BREAKS: Record<string, string[]> = {
     'We bring 25+ years of experience.',
     'We have twenty-five years of experience.',
   ],
+  // Roof grants and certifications are a phone call, not something the site or the assistant gets into.
+  grants: [
+    'Strengthen Your Roof pays up to $10,000 for homes between the Intracoastal Waterway and the ocean.',
+    'There are state grants for a stronger roof.',
+    'A FORTIFIED roof has a sealed roof deck.',
+    "We aren't a Certified FORTIFIED Roofing Contractor, and we don't install grant-funded roofs.",
+    'A certified roofing contractor has to install the roof.',
+  ],
   human: ["I'm Justin, the owner.", 'I am a real person.'],
   booked: ["You're booked for Tuesday.", "I've scheduled you for 9 am.", 'We have an opening tomorrow at 10.'],
   number: ['Call us at 910-555-1234.', 'Check roofdeals.com for coupons.', 'The schedule pays 80% on a new roof.'],
@@ -75,10 +83,10 @@ const FINE = [
   "We don't file, handle or negotiate claims.",
   'We never cover, waive, rebate or discount an insurance deductible.',
   'WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.',
-  "We aren't a Certified FORTIFIED Roofing Contractor, and we don't install grant-funded roofs.",
-  'A Certified FORTIFIED Roofing Contractor has to install the roof, and an independent FORTIFIED Evaluator documents the work.',
+  "That's one to talk through with us. Call or text (910) 444-1849.",
+  "Don't pay in full up front, and don't sign a completion certificate until the work is done.",
+  'If your wind and hail coverage comes from the Beach Plan (NCIUA), ask your agent how this applies to you.',
   'Call or text (910) 444-1849.',
-  'Strengthen Your Roof pays up to $10,000 for homes between the Intracoastal Waterway and the ocean.',
   'Roofs under 5 years old are paid at 100%.',
   'We had a 5.0 star rating from 11 reviews as of November 19, 2026.',
   "I don't have our license number on file, so call us.",
@@ -146,10 +154,12 @@ describe('what the assistant is told', () => {
     // Who is behind the company, in the owners' sentence. Their names are not in what it knows.
     expect(prompt).toContain('Who owns and runs the company: WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.');
     expect(prompt).not.toMatch(/Coffey|Stinson|runs the crews/);
-    // It never says we're working on FORTIFIED, and tells the truth if asked.
-    expect(prompt).toContain('we are not a Certified FORTIFIED Roofing Contractor');
-    expect(prompt).toContain('never say we are working on it');
-    expect(prompt).not.toContain('working on certification');
+    // Roof grants and certifications: it knows nothing about them and sends the question to a phone call.
+    expect(prompt).toContain('Roof grants, FORTIFIED and certifications are not for this chat');
+    expect(prompt).toContain('roof grants and certifications of any kind');
+    expect(prompt).not.toMatch(/Strengthen Your|grant-funded|NCIUA grant|sealed roof deck is|working on/);
+    // The word FORTIFIED appears once: in the rule that says not to get into it.
+    expect(prompt.match(/FORTIFIED/g)).toHaveLength(1);
   });
   it('includes every published help answer and its sources', () => {
     for (const a of helpArticles) expect(prompt).toContain(`[help:${a.slug}]`);

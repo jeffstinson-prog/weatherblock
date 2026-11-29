@@ -10,11 +10,12 @@ export const FactsSchema = z.strictObject({
     name: z.string().trim().min(1),
     shortName: text(),
     legalName: text(),
-    // Who is behind the company, in one sentence. What the site says instead of naming the owners.
+    // Who is behind the company, in one sentence. What the site says instead of naming anyone.
     about: text(),
     // The one number of years the site may state, and only as experience. Never as years in business.
     experienceYears: z.number().int().positive().nullable().default(null),
-    owners: z.array(z.strictObject({ name: z.string().trim().min(1) })).default([]),
+    // The only people the site and its messages may name to a customer.
+    team: z.array(z.strictObject({ name: z.string().trim().min(1) })).default([]),
     city: text(),
     state: text(),
     zip: text(),
@@ -60,9 +61,6 @@ export const FactsSchema = z.strictObject({
     insurance: z.strictObject({ liability: text(), workersComp: text() }),
     warranty: z.strictObject({ workmanship: text() }),
     certifications: z.array(z.string().trim().min(1)).default([]),
-    fortified: z.strictObject({
-      certified: z.boolean().default(false),
-    }),
     drone: z.strictObject({ part107: text() }),
   }),
   reviews: z.strictObject({

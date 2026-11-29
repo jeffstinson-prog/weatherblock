@@ -1,7 +1,7 @@
 // The house rules, checked in code on every assistant reply (and, in tests,
 // on every page of the site). A reply that breaks one is never shown.
 //
-//   price           no prices except facts.prices (sourced grant amounts are fine)
+//   price           no prices except facts.prices
 //   insurance       never promise or suggest insurance will pay
 //   claims          never say we file, handle or negotiate claims
 //   deductible      never offer to cover or waive a deductible
@@ -9,6 +9,7 @@
 //                   and no "we're working on it" either
 //   rating          no ratings or review counts except the ones in facts
 //   years           no "years in business" claims; years of experience only as the facts state them
+//   grants          nothing about roof grants, FORTIFIED or certifications: that is a phone call
 //   human           never claim to be a person
 //   booked          never say a time is open or that someone is booked
 //   number          phone numbers, links and percentages must come from what we know
@@ -135,6 +136,14 @@ const CHECKS: Record<string, Check> = {
     if (new RegExp(`\\bin business\\b.{0,20}?\\b(?:${count})\\+?\\s+years?\\b`, 'i').test(s)) return true;
     return /\b(in business|serving \w+) since (19|20)\d{2}\b/i.test(s);
   },
+
+  // The owners' call (November 29, 2026): the site and the assistant don't get into roof
+  // grants or certifications at all. Anyone who asks is asked to call. Saying "that's one
+  // to talk through with us" is fine; naming a program, a standard or a status is not.
+  grants: (s) =>
+    /\b(fortified|nciua grants?|strengthen your (coastal )?roof)\b/i.test(s) ||
+    /\b(roof|state|coastal|mitigation)\s+grants?\b|\bgrants?\s+(for|toward|towards|to help|program|programs|money)\b|\bgrant[- ]funded\b/i.test(s) ||
+    /\bcertified\s+(roofing\s+)?(contractor|installer|roofer)s?\b|\b(roofing|contractor|manufacturer)\s+certifications?\b/i.test(s),
 
   human: (s) => {
     if (NEGATION.test(s)) return false;

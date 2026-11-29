@@ -6,7 +6,7 @@ import { money, shortDay, townOf, whenLabel, windowLabel } from '../booking/form
 import { formatMobile, normalizeMobile } from '../booking/rules';
 import { STAGES, STAGE_LABEL, type Stage } from '../booking/stages';
 import { MANUAL_SOURCES, sourceLabel } from '../booking/sources';
-import { facts } from '../facts';
+import { facts, shownName } from '../facts';
 import type { Owner } from './auth';
 import { tellAssignee } from './handoff';
 import { asOwner } from './db';
@@ -414,7 +414,9 @@ export async function emailCustomer(owner: Owner, mobileInput: string, input: un
   const email = [...d.visits, ...d.reqs].sort((a, b) => +b.created_at - +a.created_at).find((x) => x.email)?.email;
   if (!email) return fail(409, 'No email on file for them. Call or text instead.');
   const me = d.owners.find((o) => o.user_id === owner.userId);
-  const sign = `${me?.name ?? facts.business.name}, ${facts.business.name}. ${facts.contact.phone}`;
+  // Signed with the sender's name only if the facts list them among the people customers may be told about.
+  const signer = shownName((me?.name as string | undefined) ?? '');
+  const sign = `${signer ? `${signer}, ` : ''}${facts.business.name}. ${facts.contact.phone}`;
   const site = config.siteUrl();
   const paragraphs = p.data.body.split(/\n{2,}/).map((x) => escape(x.trim()).replace(/\n/g, '<br>'));
   const outcome = await send({

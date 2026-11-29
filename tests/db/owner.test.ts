@@ -124,6 +124,13 @@ describe('the day and the booking', () => {
     expect(sent.ok).toBe(true);
     const [m] = await asService((tx) => tx`select body from wb.messages where booking_id = ${yes.booking.id} and kind = 'on_my_way'`);
     expect(m!.body).toBe('WeatherBlock Roofing: Justin is on the way. About 20 minutes.');
+    // Someone the facts don't list is not named: the text says "Your inspector".
+    await asService((tx) => tx`update wb.owners set name = 'Pat Example' where user_id = ${owner.userId}`);
+    const other = await book(true, 2);
+    expect((await o.sendOnMyWay(owner, other.booking.id, 30)).ok).toBe(true);
+    const [unnamed] = await asService((tx) => tx`select body from wb.messages where booking_id = ${other.booking.id} and kind = 'on_my_way'`);
+    expect(unnamed!.body).toBe('WeatherBlock Roofing: Your inspector is on the way. About 30 minutes.');
+    await asService((tx) => tx`update wb.owners set name = 'Justin Coffey' where user_id = ${owner.userId}`);
     const refused = await o.sendOnMyWay(owner, no.booking.id, 20);
     expect(refused).toMatchObject({ ok: false, message: expect.stringMatching(/didn't agree to texts/) });
     expect((await o.sendOnMyWay(owner, yes.booking.id, 7)).ok).toBe(false);

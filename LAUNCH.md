@@ -70,12 +70,13 @@ Each of these is blank or unconfirmed, and the site hides whatever depends on it
 - [ ] Phone hours (`contact.hours`). The Google listing says "Open 24 hours": see section 3c.
 - [ ] NC license number, and whose name it's under.
 - [ ] Liability insurance (carrier and limit), workers' comp.
-- [ ] Workmanship warranty; any manufacturer certifications.
-- [ ] FORTIFIED: when the certification comes through, set `fortified.certified: true`. Until then the site says nothing about our own certification, and never that we're working on it (JT, November 29). The grants answer says we don't install grant-funded roofs, since those need a certified contractor; that line goes away with the certification.
+- [ ] Workmanship warranty.
+- [x] Grants and certifications: off the site (JT, November 29). No help answers about roof grants or FORTIFIED, no certification claims, and the assistant sends those questions to a phone call. `credentials.certifications` stays empty.
 - [ ] Who flies the drone, and their FAA Part 107 certificate.
 - [ ] How long a visit takes.
 - [ ] Confirm nobody needs to be home for a drone inspection. The site says so now (`inspection.homeNotRequired`).
-- [x] Who is behind the company (`business.about`): "owned and operated by a respected local builder and development company with a combined 25 years of experience" (JT, November 29). The about page, the ad landing pages, the help center and the assistant say that sentence and do not name the owners. The 25 is the only number of years the site may state, and only as experience (`business.experienceYears`).
+- [x] Who is behind the company (`business.about`): "owned and operated by a respected local builder and development company with a combined 25 years of experience" (JT, November 29). The about page, the ad landing pages, the help center and the assistant say that sentence and name nobody. The 25 is the only number of years the site may state, and only as experience (`business.experienceYears`).
+- [x] Names (`business.team`): Justin Coffey is the only person the site and its messages name to a customer (JT, November 29). To name someone else to customers, add them to that list.
 - [ ] The Google rating: 5.0 from 11 reviews, checked November 29. Update `reviews.google` and its date when it changes. Five of the reviews are quoted on the site (`reviews.google.quotes`); when a new one comes in that you like, tell me and I'll add it, word for word.
 - [ ] Job photos, each with the homeowner's OK. Five from the Google listing are on the site (November 29, on JT's word): the beach house during and after, the porch house with tarps over the shrubs, the new build and the green roof. Confirm each homeowner is fine with their house on the website, or tell me which to pull. Send more whenever you have them: a finished roof, and the same roof before, is the pair that sells.
 - [ ] Logo vector files (SVG, AI, EPS or PDF).

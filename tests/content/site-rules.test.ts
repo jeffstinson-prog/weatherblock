@@ -105,19 +105,23 @@ describe('who is behind the company', () => {
     expect(about).toContain(facts.business.about);
     expect(about).not.toMatch(/fortified/i);
   });
-  it('no public page names the owners', () => {
-    const words = facts.business.owners.flatMap((o) => o.name.split(' ')).filter((w) => w.length > 3);
-    expect(words.length).toBeGreaterThan(1);
-    // Two pages are not public reading: the customer's private page lists the team for someone
-    // who has booked, and the owner app is the owners' own.
-    const open = pages(root).filter((f) => !/^\/(b|app)\//.test(rel(f)));
-    expect(open.length).toBeGreaterThan(30);
-    const naming = open.filter((f) => words.some((w) => readFileSync(f, 'utf8').includes(w)));
-    expect(naming.map(rel)).toEqual([]);
+  it('the only person named anywhere is on the team list in the facts', () => {
+    expect(facts.business.team.map((p) => p.name)).toEqual(['Justin Coffey']);
+    // Nothing a browser is sent, page or script, carries the other owner's name.
+    const sent = assets(root);
+    expect(sent.length).toBeGreaterThan(40);
+    expect(sent.filter((f) => /Stinson/.test(readFileSync(f, 'utf8'))).map(rel)).toEqual([]);
+    // The one name there is shows only to a customer who has booked, on their private page.
+    const naming = pages(root).filter((f) => /Coffey/.test(readFileSync(f, 'utf8')));
+    expect(naming.map(rel)).toEqual(['/b/index.html']);
   });
-  it('no page says we are working on a certification', () => {
-    const saying = pages(root).filter((f) => /working (on|toward)[^.]{0,60}(fortified|certif)/i.test(visibleText(readFileSync(f, 'utf8'))));
+  it('no page gets into roof grants or certifications', () => {
+    // "Don't sign a completion certificate" (the door-to-door answer) is about a form, and stays.
+    const topic = /fortified|\bgrants?\b|grant[- ]funded|certifi(ed|cations?)\b|strengthen your/i;
+    const saying = pages(root).filter((f) => topic.test(visibleText(readFileSync(f, 'utf8'))));
     expect(saying.map(rel)).toEqual([]);
+    expect(existsSync(join(root, 'help', 'grants', 'index.html'))).toBe(false);
+    expect(existsSync(join(root, 'help', 'fortified', 'index.html'))).toBe(false);
   });
   it('the years of experience appear only as the facts state them', () => {
     const years = facts.business.experienceYears;

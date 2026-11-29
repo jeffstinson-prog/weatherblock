@@ -95,6 +95,8 @@ test('a booked visit: the tracker, the next step, and who to call', async ({ pag
 
   // Your team: call, text and email, and the visit.
   const team = page.getByRole('region', { name: 'Your team' });
+  // One name, from the facts. Nobody else on the team is named to a customer.
+  await expect(team.locator('.team-people')).toHaveText('Justin Coffey');
   await expect(team.getByRole('link', { name: /^Call/ })).toHaveAttribute('href', 'tel:+19104441849');
   await expect(team.getByRole('link', { name: /^Text/ })).toHaveAttribute('href', 'sms:+19104441849');
   await expect(team.getByRole('link', { name: /^Email/ })).toHaveAttribute('href', /^mailto:\S+@\S+$/);

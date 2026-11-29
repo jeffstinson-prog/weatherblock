@@ -192,7 +192,12 @@ describe('customers', () => {
     const [m] = await asService((tx) => tx`select audience, kind, to_addr, subject, body from wb.messages where kind = 'owner_message'`);
     expect(m).toMatchObject({ audience: 'customer', to_addr: 'dana@example.com', subject: 'Before Tuesday' });
     expect(m!.body).toContain('Please move the cars.');
-    expect(m!.body).toContain('Justin Coffey');
+    expect(m!.body).toContain('Justin Coffey, WeatherBlock Roofing. (910) 444-1849');
+    // Anyone the facts don't list signs as the business, with no name.
+    expect(await crm.emailCustomer(jt, b.mobile, { subject: 'One more thing', body: 'The crew starts at 8.' })).toMatchObject({ ok: true });
+    const [second] = await asService((tx) => tx`select body from wb.messages where kind = 'owner_message' and subject = 'One more thing'`);
+    expect(second!.body).toContain('The crew starts at 8.\n\nWeatherBlock Roofing. (910) 444-1849');
+    expect(second!.body).not.toMatch(/Stinson|JT/);
   });
 
   it('a lead from a phone call: a request, a call-back task and the note', async () => {

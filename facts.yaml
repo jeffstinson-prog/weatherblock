@@ -12,18 +12,19 @@ business:
   shortName: WeatherBlock # the owner app's name under its icon on a phone. Blank: the name above.
   legalName: WeatherBlock Roofing Incorporated # NC business corporation, SOSID 2997840, formed 2025-03-02
   # Who is behind the company, in JT's words (November 29, 2026). The about page, the ad
-  # landing pages, the help center and the assistant say this. They do not name the owners.
+  # landing pages, the help center and the assistant say this. They name nobody.
   about: >-
     {{business.name}} is owned and operated by a respected local builder and development
     company with a combined {{business.experienceYears}} years of experience.
   # The one number of years the site may state, and only as experience. Never as years in
   # business: this company was formed in 2025. Blank (null): no years claim anywhere.
   experienceYears: 25
-  # Not shown on the public site (JT, November 29, 2026). A customer who has booked sees
-  # these names under "Your team" on their private page.
-  owners:
+  # The only people the site and its messages may name to a customer (JT, November 29, 2026).
+  # A customer who has booked sees them under "Your team" on their private page, and a text
+  # or an email from one of them carries their name. Anyone else on the team is not named:
+  # their texts say "Your inspector" and their emails are signed with the business name.
+  team:
     - name: Justin Coffey
-    - name: JT Stinson
   # Town only. The principal office on file with the state is a home address,
   # so the street stays off the site.
   city: Ocean Isle Beach
@@ -97,12 +98,9 @@ credentials:
     workersComp: "" # "Yes" or "No". Blank: not mentioned.
   warranty:
     workmanship: "" # e.g. "5 years on our labor". Blank: no warranty claim.
-  certifications: [] # e.g. ["GAF Certified Contractor"]. Empty: no certification claims.
-  # true once we are a Certified FORTIFIED Roofing Contractor. Until then the site says nothing
-  # about our own certification (JT, November 29, 2026); the grants answer says we don't install
-  # grant-funded roofs, which need a certified contractor.
-  fortified:
-    certified: false
+  # Leave empty. The site says nothing about certifications or roof grants, ours or anyone's
+  # (JT, November 29, 2026): people who ask are asked to call.
+  certifications: []
   drone:
     part107: "" # name of the FAA Part 107 certificate holder. Blank: not mentioned.
 

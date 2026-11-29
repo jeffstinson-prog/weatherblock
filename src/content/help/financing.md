@@ -9,7 +9,7 @@ sources:
     url: https://www.acornfinance.com/pre-qualify/?d=QP3YO
   - label: Acorn Finance, terms of use
     url: https://www.acornfinance.com/terms-of-use/
-related: [replacement-cost, cost, grants]
+related: [replacement-cost, cost]
 keywords: [finance, financing, loan, payments, monthly, credit, credit score, acorn]
 ---
 You can check financing offers through {{financing.provider}}. [Check offers on {{financing.provider}}'s site]({{financing.url}}).
