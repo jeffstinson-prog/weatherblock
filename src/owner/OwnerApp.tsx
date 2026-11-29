@@ -6,6 +6,7 @@ import Icon, { type IconName } from '../icons/Icon';
 import { api, auth, whenSignedOut } from './api';
 import { followNotifications } from './push';
 import { whenShownAgain } from '../booking/fresh';
+import AdLinks, { type AdLink } from './AdLinks';
 import Availability from './Availability';
 import BookingView from './BookingView';
 import Crews from './Crews';
@@ -33,6 +34,8 @@ export interface AppProps {
   businessName: string;
   domain: string;
   phone: string;
+  /** The ad landing pages, each with its tagged links. */
+  adLinks?: AdLink[];
 }
 
 function parse(hash: string): { view: string; arg: string } {
@@ -86,6 +89,7 @@ const PARENT: Record<string, string> = {
   reports: 'more',
   availability: 'more',
   referrals: 'more',
+  adlinks: 'more',
   questions: 'more',
 };
 
@@ -98,6 +102,7 @@ const SIDE_PARENT: Record<string, string> = {
   crews: 'jobs',
   availability: 'more',
   referrals: 'more',
+  adlinks: 'more',
   questions: 'more',
 };
 
@@ -202,6 +207,7 @@ export default function OwnerApp(props: AppProps) {
         {route.view === 'crews' && <Crews />}
         {route.view === 'availability' && <Availability />}
         {route.view === 'referrals' && <Referrals domain={props.domain} />}
+        {route.view === 'adlinks' && <AdLinks links={props.adLinks ?? []} />}
         {route.view === 'questions' && <Questions />}
         {route.view === 'more' && <More businessName={props.businessName} />}
       </main>

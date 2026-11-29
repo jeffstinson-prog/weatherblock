@@ -352,9 +352,10 @@ test.describe('a time that is gone is never offered', () => {
     await page.route('**/api/slots', (route) =>
       route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...open, slots: open.slots.slice(1) }) }),
     );
+    // The home page leaves the tapped time for the booking form before it opens. Leaving it here
+    // the same way (before the page's own scripts run) keeps the form from starting without it.
+    await page.addInitScript((s) => sessionStorage.setItem('slot-handoff-v1', JSON.stringify(s)), gone);
     await page.goto('/book/');
-    await page.evaluate((s) => sessionStorage.setItem('slot-handoff-v1', JSON.stringify(s)), gone);
-    await page.reload();
     await expect(page.getByText(GONE)).toBeVisible();
     await expect(page.getByText('Your pick. You can change it in step 3.')).toHaveCount(0);
     await page.evaluate(() => localStorage.clear());

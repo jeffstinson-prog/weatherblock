@@ -23,6 +23,8 @@ export interface EstimateProps {
   /** Finishes "One of us will call you ...": "soon", or the promise in the facts file. */
   callback: string;
   free: boolean;
+  /** On a longer page (an ad landing page): after sending, keep the thank-you in view instead of going to the top. */
+  stay?: boolean;
 }
 
 interface Sent {
@@ -58,8 +60,13 @@ export default function EstimateApp(p: EstimateProps) {
 
   useEffect(() => {
     if (sent) {
-      heading.current?.focus();
-      window.scrollTo({ top: 0 });
+      if (p.stay) {
+        heading.current?.focus({ preventScroll: true });
+        heading.current?.closest('.booking')?.scrollIntoView({ block: 'start' });
+      } else {
+        heading.current?.focus();
+        window.scrollTo({ top: 0 });
+      }
     }
   }, [sent]);
 
@@ -87,16 +94,20 @@ export default function EstimateApp(p: EstimateProps) {
     }
   }
 
+  /** An address we can use is in: the contact fields show. */
+  const ready = (place?.inArea ?? false) || typed;
   const address = () => (place ? { ...place } : { text: text.trim(), typed });
   const outOfArea = place && !place.inArea ? `That address is outside our area. We serve ${p.serviceAreaShort}. Call ${p.phone} if you think that's wrong.` : undefined;
 
   async function send(e: Event) {
     e.preventDefault();
-    const found = validateRequest({ address: { text, placeId: place?.placeId, typed }, contact: { name, mobile, email } });
-    if (outOfArea) found.address = outOfArea;
+    const all = validateRequest({ address: { text, placeId: place?.placeId, typed }, contact: { name, mobile, email } });
+    if (outOfArea) all.address = outOfArea;
+    // Before an address is picked, the button is there but the contact fields aren't: only the address can be wrong.
+    const found: Record<string, string> = ready ? all : all.address ? { address: all.address } : {};
     setErrors(found);
     setFormError(undefined);
-    if (Object.keys(found).length > 0) return;
+    if (!ready || Object.keys(found).length > 0) return;
     setBusy(true);
     try {
       const res = await post<Sent>('/api/estimate-requests', {
@@ -108,6 +119,8 @@ export default function EstimateApp(p: EstimateProps) {
         source: { utm: readSource().utm },
       });
       setSent(res);
+      // A lead came in. Nothing listens for this today; an ad platform's conversion tag would.
+      window.dispatchEvent(new CustomEvent('wb:lead', { detail: { kind: 'estimate_request' } }));
     } catch (err) {
       const body = (err as RequestFailed).body ?? { error: 'offline', message: "We couldn't reach the server. Try again." };
       if (body.fields && Object.keys(body.fields).length > 0) {
@@ -198,8 +211,6 @@ export default function EstimateApp(p: EstimateProps) {
       </div>
     );
   }
-
-  const ready = (place?.inArea ?? false) || typed;
 
   return (
     <div class="booking estimate">
@@ -317,14 +328,15 @@ export default function EstimateApp(p: EstimateProps) {
               </a>
               .
             </p>
-            <div class="step-actions">
-              <button type="submit" class="btn lg" disabled={busy}>
-                {busy ? 'Sending...' : p.cta}
-                {!busy && <Icon name="arrow-right" size={20} />}
-              </button>
-            </div>
           </>
         )}
+        {/* The button is there from the start, so the form reads as a form. Until an address is picked it asks for one. */}
+        <div class="step-actions">
+          <button type="submit" class="btn lg" disabled={busy}>
+            {busy ? 'Sending...' : p.cta}
+            {!busy && <Icon name="arrow-right" size={20} />}
+          </button>
+        </div>
       </form>
     </div>
   );

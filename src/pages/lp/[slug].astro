@@ -1,0 +1,536 @@
+---
+// A landing page for an ad: one promise, one form, and nothing that leads away
+// from it. The form sits right under the headline; the open times, the reasons
+// and the questions follow for anyone who reads on. Kept out of search results
+// and the sitemap, so these pages only meet people who clicked an ad.
+// The pages themselves are in src/landing/pages.ts.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import NextTimes from '../../components/NextTimes.astro';
+import Stars from '../../components/Stars.astro';
+import StickyCta from '../../components/StickyCta.astro';
+import EstimateApp from '../../estimate/EstimateApp';
+import '../../styles/booking.css';
+import { facts, formatDate, has, smsHref, telHref } from '../../facts';
+import { getArticle } from '../../help/load';
+import { landingPages, type LandingPage } from '../../landing/pages';
+
+export function getStaticPaths() {
+  return facts.estimate.on ? landingPages.map((page) => ({ params: { slug: page.slug }, props: { page } })) : [];
+}
+
+interface Props {
+  page: LandingPage;
+}
+const { page } = Astro.props;
+const { inspection, reviews } = facts;
+const d = facts.derived;
+const tel = telHref();
+const sms = smsHref();
+const google = reviews.google;
+const showReviews = has('reviews.google.url') && google.rating !== null && google.count !== null;
+const questions = page.questions.map((slug) => getArticle(slug)).filter((a) => a !== undefined);
+// A phone number in the opening lines is a link: on a phone, one tap calls.
+const ledeParts = page.lede.split(facts.contact.phone);
+
+const form = {
+  cta: page.cta,
+  bookHref: '/estimate/book/',
+  businessName: facts.business.name,
+  phone: facts.contact.phone,
+  phoneHref: tel,
+  serviceAreaShort: facts.serviceArea.short,
+  callback: d.estimateCallback,
+  free: inspection.free,
+};
+
+const steps = [
+  { title: 'Tell us where the roof is', text: 'Enter your address, then your name and mobile number. It takes about a minute.' },
+  { title: `One of us calls you ${d.estimateCallback}`, text: `We set up ${d.anInspection} at a time that works for you.` },
+  ...(inspection.deliverables
+    ? [{ title: `You get ${inspection.deliverables}`, text: 'Clear and in writing, so you can decide in your own time.' }]
+    : [{ title: 'We inspect your roof', text: 'Then we tell you what we found.' }]),
+];
+---
+
+<Base title={page.title} description={page.description} noindex focus>
+  <section class="lp-hero">
+    <div class="wrap lp-grid">
+      <div class="lp-copy">
+        <p class="eyebrow">{facts.serviceArea.short}</p>
+        <h1>{page.headline}</h1>
+        <p class="lede">
+          {ledeParts.length === 2 && tel ? (
+            <>
+              {ledeParts[0]}
+              <a href={tel}>{facts.contact.phone}</a>
+              {ledeParts[1]}
+            </>
+          ) : (
+            page.lede
+          )}
+        </p>
+        {showReviews && (
+          <p class="lp-rating">
+            <Stars rating={google.rating!} size={18} />
+            <span>
+              <strong>{google.rating!.toFixed(1)}</strong> on Google from {google.count} reviews
+            </span>
+          </p>
+        )}
+        <ul class="ticks lp-ticks">
+          {inspection.free && (
+            <li>
+              <Icon name="check" size={18} stroke={2.5} />
+              <span>The inspection and the estimate are free</span>
+            </li>
+          )}
+          {inspection.byDrone && (
+            <li>
+              <Icon name="check" size={18} stroke={2.5} />
+              <span>By drone, with no foot traffic on your shingles</span>
+            </li>
+          )}
+          {inspection.homeNotRequired && (
+            <li>
+              <Icon name="check" size={18} stroke={2.5} />
+              <span>You don't have to be home</span>
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div class="lp-form" id="start" data-cta-zone>
+        <EstimateApp client:load {...form} stay />
+        <noscript>
+          <p>This form needs JavaScript. Call or text {facts.contact.phone} and we'll set it up.</p>
+        </noscript>
+        <p class="lp-talk">
+          Prefer to talk? {tel && <a href={tel}>Call {facts.contact.phone}</a>}{sms && <> or <a href={sms}>text us</a></>}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lp-times" aria-labelledby="lp-times-h">
+    <div class="wrap lp-times-grid">
+      <div class="section-head">
+        <p class="eyebrow">Or pick a time now</p>
+        <h2 id="lp-times-h">Rather book it yourself?</h2>
+        <p class="lede">
+          These are the next open times on our calendar. Tap one to book {d.anInspection} in about a minute.
+        </p>
+      </div>
+      <NextTimes />
+    </div>
+  </section>
+
+  <section class="section sand" aria-labelledby="lp-how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="lp-how-h">Three steps, and the first one takes a minute</h2>
+      </div>
+      <ol class="lp-steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="lp-num" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lp-why-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What you get</p>
+        <h2 id="lp-why-h">A clear look at your roof, from a local roofer</h2>
+      </div>
+      <ul class="cards lp-points">
+        {page.points.map((p) => (
+          <li class="card">
+            <span class="icon-badge"><Icon name={p.icon} size={22} /></span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+        {showReviews && (
+          <li class="card">
+            <span class="icon-badge"><Icon name="star" size={22} /></span>
+            <h3>{google.rating!.toFixed(1)} stars on Google</h3>
+            <p>
+              From {google.count} reviews{google.asOf ? ` as of ${formatDate(google.asOf)}` : ''}.{' '}
+              <a href={google.url} target="_blank" rel="noopener">
+                Read them on Google<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              .
+            </p>
+          </li>
+        )}
+      </ul>
+      {page.note && (
+        <aside class="lp-note" aria-labelledby="lp-note-h">
+          <h3 id="lp-note-h">{page.note.title}</h3>
+          {page.note.lines.map((line) => (
+            <p>{line}</p>
+          ))}
+          {page.note.link && getArticle(page.note.link.href.replace(/^\/help\/|\/$/g, '')) && (
+            <p>
+              <a class="more-link" href={page.note.link.href}>
+                {page.note.link.label}
+                <Icon name="arrow-right" size={18} />
+              </a>
+            </p>
+          )}
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {questions.length > 0 && (
+    <section class="section sand" aria-labelledby="lp-q-h">
+      <div class="wrap lp-questions">
+        <div class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2 id="lp-q-h">What people ask us</h2>
+        </div>
+        <div class="lp-faq">
+          {questions.map((a) => (
+            <details>
+              <summary>
+                <span>{a!.question}</span>
+                <Icon name="chevron-down" size={20} />
+              </summary>
+              <div class="lp-answer" set:html={a!.html} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class:list={['lp-close', { sand: questions.length > 0 }]} data-cta-zone>
+    <div class="wrap">
+      <div class="lp-close-panel">
+        <div>
+          <h2>{page.headline}</h2>
+          <p class="lede">Start with your address. One of us calls you {d.estimateCallback}.</p>
+        </div>
+        <div class="lp-close-actions">
+          <a class="btn light lg" href="#start" data-start>
+            {page.cta}
+            <Icon name="arrow-right" size={20} />
+          </a>
+          {tel && (
+            <a class="btn outline-light lg" href={tel}>
+              <Icon name="phone" size={18} />
+              Call {facts.contact.phone}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <StickyCta href="#start" label={page.cta} />
+</Base>
+
+<script>
+  // A button that points at the form puts the cursor in its first field too,
+  // so the next thing to do is type the address.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-start]');
+    if (!link) return;
+    const field = document.querySelector<HTMLInputElement>('#start input:not([tabindex="-1"])');
+    if (!field) return;
+    e.preventDefault();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('start')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    field.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  /* The headline and the form share the first screen. */
+  .lp-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem);
+    background:
+      radial-gradient(46rem 26rem at 100% -10%, color-mix(in srgb, var(--logo-green) 30%, transparent), transparent 70%),
+      radial-gradient(40rem 26rem at -10% 0%, color-mix(in srgb, var(--logo-blue) 20%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--mist) 0%, var(--paper) 78%);
+    --flow-bg: var(--paper);
+  }
+  .lp-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lp-copy h1 {
+    font-size: clamp(1.9rem, 1.35rem + 2.6vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4em;
+  }
+  .lp-copy .lede {
+    font-size: var(--text-m);
+    margin-bottom: 0.9rem;
+  }
+  .lp-copy .lede a {
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .lp-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--ink-2);
+  }
+  .lp-rating strong {
+    color: var(--ink);
+  }
+  /* On a phone the reasons wait under the form, so the address field is on the first screen. */
+  .lp-ticks {
+    display: none;
+    margin: 1.25rem 0 0;
+    font-size: var(--text-s);
+  }
+  .lp-form {
+    min-width: 0;
+    scroll-margin-top: calc(var(--header-h) + 0.75rem);
+  }
+  .lp-talk {
+    margin: 1rem 0 0;
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+  .lp-talk a {
+    font-weight: 650;
+  }
+  @media (min-width: 40rem) {
+    .lp-hero {
+      --flow-bg: var(--card);
+    }
+    .lp-ticks {
+      display: grid;
+    }
+  }
+  @media (min-width: 62rem) {
+    .lp-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+    .lp-copy {
+      padding-top: 1.5rem;
+    }
+    .lp-copy .lede {
+      font-size: var(--text-l);
+    }
+  }
+
+  /* Or pick a time */
+  .lp-times {
+    padding-top: calc(var(--section) * 0.5);
+  }
+  .lp-times-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .lp-times .section-head {
+    margin-bottom: 0;
+  }
+  @media (min-width: 62rem) {
+    .lp-times-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+
+  /* Three steps */
+  .lp-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lp-steps li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: 1rem;
+  }
+  .lp-num {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--logo-blue);
+    color: var(--link);
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.15rem;
+  }
+  .lp-steps h3 {
+    font-size: var(--h3);
+    margin: 0.3rem 0 0.25rem;
+  }
+  .lp-steps p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  @media (min-width: 62rem) {
+    .lp-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  /* What you get: rows on a phone, cards side by side on anything wider. */
+  .lp-points .card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: start;
+    padding: 1.1rem 1.15rem;
+  }
+  .lp-points .icon-badge {
+    grid-row: span 2;
+  }
+  .lp-points h3 {
+    font-size: var(--h3);
+    line-height: 1.2;
+    margin: 0.1rem 0 0.3rem;
+  }
+  .lp-points p {
+    grid-column: 2;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-s);
+  }
+  @media (min-width: 40rem) {
+    .lp-points .card {
+      display: block;
+      padding: 1.25rem;
+    }
+    .lp-points h3 {
+      margin-top: 0.85rem;
+    }
+  }
+  .lp-note {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: var(--radius-l);
+    background: var(--mist);
+  }
+  .lp-note h3 {
+    font-size: var(--h3);
+    margin-bottom: 0.5rem;
+  }
+  .lp-note p {
+    max-width: 44rem;
+    margin: 0 0 0.6rem;
+  }
+  .lp-note p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Questions */
+  .lp-faq {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 46rem;
+  }
+  .lp-faq details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .lp-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.85rem 1.1rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radius-m);
+  }
+  .lp-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .lp-faq summary :global(.icon) {
+    flex: none;
+    color: var(--link);
+    transition: transform 0.15s ease;
+  }
+  .lp-faq details[open] summary :global(.icon) {
+    transform: rotate(180deg);
+  }
+  .lp-answer {
+    padding: 0 1.1rem 1rem;
+    color: var(--ink-2);
+  }
+  .lp-answer :global(> :last-child) {
+    margin-bottom: 0;
+  }
+  .lp-answer :global(ul),
+  .lp-answer :global(ol) {
+    padding-left: 1.25rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lp-faq summary :global(.icon) {
+      transition: none;
+    }
+  }
+
+  /* The closing section: the same promise, and the way back up to the form. */
+  .lp-close {
+    padding-block: 0 var(--section);
+  }
+  .lp-close.sand {
+    background: var(--sand);
+  }
+  .lp-close-panel {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 5vw, 3rem);
+    border-radius: var(--radius-xl);
+    color: var(--on-night);
+    background:
+      radial-gradient(40rem 22rem at 100% 0%, color-mix(in srgb, var(--logo-blue) 40%, transparent), transparent 70%),
+      linear-gradient(160deg, var(--night-2), var(--night));
+  }
+  .lp-close-panel h2 {
+    color: var(--on-night);
+    margin-bottom: 0.4em;
+  }
+  .lp-close-panel .lede {
+    color: var(--on-night-muted);
+    margin: 0;
+  }
+  .lp-close-actions {
+    display: grid;
+    gap: 0.65rem;
+  }
+  @media (min-width: 62rem) {
+    .lp-close-panel {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 3rem;
+    }
+  }
+</style>

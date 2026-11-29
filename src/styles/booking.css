@@ -81,6 +81,8 @@
 /* The form itself: straight on the page on a phone, a card on anything wider. */
 .booking {
   position: relative;
+  /* When a page scrolls back to the form, it lands clear of the header. */
+  scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 @media (min-width: 40rem) {
   .booking {

@@ -2065,3 +2065,49 @@ dialog.sheet::backdrop {
     display: none;
   }
 }
+
+/* Ad links: each landing page with the links to give an ad. */
+.ad-links {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0 1.5rem;
+}
+.ad-link {
+  padding: 1.1rem 1.15rem;
+}
+.owner .ad-link h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+}
+.ad-link p {
+  margin: 0 0 0.5rem;
+}
+.ad-link-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+}
+.ad-link-list dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+.ad-link-list dd {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+@media (min-width: 40rem) {
+  .ad-link-list dd {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+.ad-url {
+  min-width: 0;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

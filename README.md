@@ -87,6 +87,18 @@ At `/estimate/`. Someone enters their address and how to reach them, and the req
 - **Google's data is kept 30 days.** Map positions and roof measurements from Google are deleted after 30 days by the scheduled job (Google's terms limit how long they may be kept). The address and Google's place ID stay. What the owner puts on an estimate is the company's own record and stays.
 - **Two switches in `facts.yaml`:** `estimate.callback` finishes "One of us will call you ..." (blank says "soon"). `estimate.showBallpark: true` shows a rough price range after someone sends their name and number, and only then is the page called "Instant estimate". The name follows what the page gives.
 
+## Ad landing pages
+
+At `/lp/<name>/`: one page per ad, built to get the lead. Four to start: `free-roof-inspection`, `roof-replacement`, `storm-damage` and `roof-repair`.
+
+- **One job.** The headline says what the ad said. The form (the same one as the estimate page) is on the first screen of a phone, with its button. No menu; the header has the logo and a way to call. Further down: the next open times (tap one to book), three steps, what you get, questions from the help center, and a closing button that goes back to the form. A bar with the button and Call follows on a phone once the form has scrolled away.
+- **Only facts.** The words come from `facts.yaml` and the help center, and the house-rules check reads every landing page like any other page. No prices. The storm page says what we do and don't do about insurance.
+- **Kept out of search results** (`noindex`) and out of the sitemap: these pages meet only people who clicked an ad.
+- **Add or change a page** in `src/landing/pages.ts`: a headline, two sentences, the button's words, the reasons and which help answers to show.
+- **The links for ads** are in the owner app (More, Ad links), tagged for Google and for Facebook and Instagram: `/lp/storm-damage/?utm_source=google&utm_medium=cpc&utm_campaign=storm-damage`.
+- **Which ad brought a lead.** The site keeps the campaign tags (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`), the page they landed on, and the click ID an ad platform adds to its links (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`), on the visitor's phone for 30 days and with the request or booking once they send one. A Google ad click with no tag is still filed as Google ads. The owner app shows the campaign and the search words on each lead, and Reports breaks each source down by campaign: leads, booked, won, and money won.
+- **No tracking code.** The site loads nothing from Google or Facebook. When a lead is sent or a time is booked, the page announces it to itself (`wb:lead`), which is where a conversion tag would listen if the owners want one. Adding one changes the privacy page and the content security policy.
+
 ## The assistant
 
 At `/ask/`, a page (never a pop-up). One request to the Claude API per question, from a server function (`src/server/assistant/`). Model: `ASSISTANT_MODEL`, default `claude-opus-5-5`, low effort, with the server-side refusal fallback on.
@@ -140,6 +152,7 @@ Netlify builds every pull request as a deploy preview and deploys `main` to prod
 | `src/content/help/` | Help center answers |
 | `src/booking/` | The booking form and the customer's private page (Preact; the page's parts are in `src/booking/portal/`) |
 | `src/estimate/` | The estimate page (Preact) |
+| `src/landing/`, `src/pages/lp/` | The ad landing pages: what each says, and the page they share |
 | `src/owner/` | The owner app (Preact) |
 | `src/assistant/`, `src/server/assistant/` | The assistant page, its prompt and the rule check |
 | `src/server/` | Server code: database, booking, estimate requests, the owners' roof sheet, maps, storage |

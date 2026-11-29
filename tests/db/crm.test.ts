@@ -262,6 +262,24 @@ describe('the schedule, the team and the numbers', () => {
     expect(r.sources.find((s) => s.source === 'google_cpc')).toMatchObject({ leads: 1, booked: 0, won: 0 });
     expect(r.wonByMonth.at(-1)).toMatchObject({ count: 1, cents: 1_000_000 });
   });
+
+  it('reports break an ad source down by campaign', async () => {
+    const tagged = async (campaign: string) => {
+      const r = await request(`Lead ${campaign}`);
+      await asService((tx) => tx`update wb.estimate_requests set utm = ${tx.json({ source: 'google', medium: 'cpc', campaign })} where id = ${r.id}`);
+    };
+    await tagged('storm-damage');
+    await tagged('storm-damage');
+    await tagged('roof-repair');
+    await request('No Campaign');
+    const r = await team.reports(justin, 90);
+    const lines = r.sources.filter((s) => s.source === 'google_cpc').map((s) => [s.campaign, s.leads]);
+    expect(lines).toEqual([
+      ['storm-damage', 2],
+      ['roof-repair', 1],
+      ['', 1],
+    ]);
+  });
 });
 
 describe('hand-offs, visit photos and the home list', () => {

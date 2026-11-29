@@ -419,6 +419,8 @@ export default function BookingApp(props: BookingProps) {
         mobile: normalizeMobile(draft.contact.mobile) ?? '',
       });
       window.scrollTo({ top: 0 });
+      // An appointment was booked. Nothing listens for this today; an ad platform's conversion tag would.
+      window.dispatchEvent(new CustomEvent('wb:lead', { detail: { kind: 'booking' } }));
     } catch (err) {
       const e = err as RequestFailed;
       const body = e.body ?? { error: 'offline', message: "We couldn't reach the server. Try again." };
