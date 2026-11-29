@@ -7,13 +7,17 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import NextTimes from '../../components/NextTimes.astro';
+import ReviewQuotes from '../../components/ReviewQuotes.astro';
 import Stars from '../../components/Stars.astro';
 import StickyCta from '../../components/StickyCta.astro';
+import Work from '../../components/Work.astro';
 import EstimateApp from '../../estimate/EstimateApp';
 import '../../styles/booking.css';
 import { facts, formatDate, has, smsHref, telHref } from '../../facts';
 import { getArticle } from '../../help/load';
 import { landingPages, type LandingPage } from '../../landing/pages';
+import { quotesFor } from '../../lib/reviews';
+import { workPairs } from '../../lib/work';
 
 export function getStaticPaths() {
   return facts.estimate.on ? landingPages.map((page) => ({ params: { slug: page.slug }, props: { page } })) : [];
@@ -30,6 +34,8 @@ const sms = smsHref();
 const google = reviews.google;
 const showReviews = has('reviews.google.url') && google.rating !== null && google.count !== null;
 const questions = page.questions.map((slug) => getArticle(slug)).filter((a) => a !== undefined);
+// Three reviews that fit what this page is about.
+const quotes = showReviews ? quotesFor(page.about, 3) : [];
 // A phone number in the opening lines is a link: on a phone, one tap calls.
 const ledeParts = page.lede.split(facts.contact.phone);
 
@@ -125,6 +131,35 @@ const steps = [
     </div>
   </section>
 
+  {quotes.length > 0 && (
+    <section class="section sand" aria-labelledby="lp-said-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Reviews</p>
+          <h2 id="lp-said-h">What customers say</h2>
+          <p class="lp-said-rating">
+            <Stars rating={google.rating!} size={18} />
+            <span>
+              {google.rating!.toFixed(1)} stars on Google from {google.count} reviews{google.asOf ? ` as of ${formatDate(google.asOf)}` : ''}.{' '}
+              <a href={google.url} target="_blank" rel="noopener">
+                Read them on Google<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              .
+            </span>
+          </p>
+        </div>
+        <ReviewQuotes quotes={quotes} />
+      </div>
+    </section>
+  )}
+
+  <Work
+    id="lp-work-h"
+    show="pairs"
+    heading={workPairs.length === 1 ? 'One of our roofs' : 'A few of our roofs'}
+    lede={workPairs.length === 1 ? 'Our own job, our own photos.' : 'Our own jobs, our own photos.'}
+  />
+
   <section class="section sand" aria-labelledby="lp-how-h">
     <div class="wrap">
       <div class="section-head">
@@ -159,7 +194,7 @@ const steps = [
             <p>{p.text}</p>
           </li>
         ))}
-        {showReviews && (
+        {showReviews && quotes.length === 0 && (
           <li class="card">
             <span class="icon-badge"><Icon name="star" size={22} /></span>
             <h3>{google.rating!.toFixed(1)} stars on Google</h3>
@@ -335,6 +370,23 @@ const steps = [
     .lp-copy .lede {
       font-size: var(--text-l);
     }
+  }
+
+  /* What customers say */
+  .lp-said-rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.7rem;
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .lp-said-rating :global(.stars) {
+    flex: none;
+  }
+  /* The words drop under the stars when they can't share a line. */
+  .lp-said-rating > span:last-child {
+    flex: 1 1 18rem;
   }
 
   /* Or pick a time */

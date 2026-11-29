@@ -30,6 +30,11 @@ export function roofingContractor(site: URL | undefined) {
   if (facts.business.legalName) data.legalName = facts.business.legalName;
   if (facts.contact.phoneE164) data.telephone = facts.contact.phoneE164;
   if (facts.contact.email) data.email = facts.contact.email;
+  // Our Google listing: tells search engines the site and the listing are one business.
+  if (has('reviews.google.listingUrl')) {
+    data.sameAs = [facts.reviews.google.listingUrl];
+    data.hasMap = facts.reviews.google.listingUrl;
+  }
   if (has('inspection.free')) {
     data.makesOffer = {
       '@type': 'Offer',

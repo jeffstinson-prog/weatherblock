@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { facts } from '../../src/facts';
 import { check } from '../../src/server/assistant/guard';
 import { allowedFromKnowledge } from '../../src/server/assistant/knowledge';
 
@@ -93,5 +94,62 @@ describe('a shared link shows the logo', () => {
     const png = readFileSync(join(root, 'brand', 'share.png'));
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+});
+
+describe('job photos and review quotes on the built pages', () => {
+  const decode = (t: string) => t.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const imgs = (html: string) => [...html.matchAll(/<div class="work-frame"[^>]*><picture[^>]*>([\s\S]*?)<\/picture>/g)].map((m) => m[1]!);
+
+  it('the home page shows every photo in the facts, described, sized and loaded only when needed', () => {
+    const shown = imgs(home);
+    expect(shown).toHaveLength(facts.photos.length);
+    for (const photo of facts.photos) {
+      const picture = shown.find((p) => decode(p).includes(`alt="${photo.alt}"`));
+      expect(picture, photo.file).toBeDefined();
+      // A size on the tag keeps the page from jumping as the photo arrives.
+      expect(picture).toMatch(/<img[^>]* width="\d+" height="\d+"/);
+      expect(picture).toContain('loading="lazy"');
+      expect(picture).toContain('type="image/avif"');
+      if (photo.caption) expect(home).toContain(`>${photo.caption}</figcaption>`);
+    }
+  });
+
+  it('every picture a page points at was built', () => {
+    const files = new Set<string>();
+    for (const file of pages(root)) {
+      for (const picture of imgs(readFileSync(file, 'utf8'))) {
+        for (const m of picture.matchAll(/\/_astro\/[\w.-]+\.(?:avif|jpg|png|webp)/g)) files.add(m[0]);
+      }
+    }
+    expect(files.size).toBeGreaterThan(10);
+    expect([...files].filter((f) => !existsSync(join(root, f)))).toEqual([]);
+  });
+
+  it('a quote on any page is the customer\'s words from the facts, unchanged, with their name', () => {
+    const known = new Map(facts.reviews.google.quotes.map((q) => [q.text, q.name]));
+    let seen = 0;
+    for (const file of pages(root)) {
+      const html = readFileSync(file, 'utf8');
+      for (const m of html.matchAll(/<figure class="quote"[^>]*>[\s\S]*?<blockquote[^>]*><p[^>]*>([\s\S]*?)<\/p>[\s\S]*?<strong[^>]*>([\s\S]*?)<\/strong>/g)) {
+        seen += 1;
+        expect(known.get(decode(m[1]!)), `${file}: ${m[1]}`).toBe(decode(m[2]!));
+      }
+    }
+    // The home page and each ad landing page show three.
+    expect(seen).toBeGreaterThanOrEqual(15);
+  });
+
+  it('"Read them on Google" opens Google, on every page that says it', () => {
+    let seen = 0;
+    for (const file of pages(root)) {
+      const html = readFileSync(file, 'utf8');
+      for (const m of html.matchAll(/<a[^>]* href="([^"]+)"[^>]*>\s*Read them on Google/g)) {
+        seen += 1;
+        expect(decode(m[1]!), file).toBe(facts.reviews.google.url);
+      }
+    }
+    expect(seen).toBeGreaterThanOrEqual(6);
   });
 });

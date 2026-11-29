@@ -3,10 +3,11 @@
 // facts.yaml backs up. The questions on each page are help center answers.
 //
 // To add a page: add an entry here. It gets the form, the open times, the
-// reasons, the questions and the closing section on its own. Point the ad at
+// reviews, the photos, the reasons, the questions and the closing section on its own. Point the ad at
 // it with a campaign tag, like the `adLink` each page builds.
 import type { IconName } from '../icons/data';
 import { facts, has } from '../facts';
+import type { QuoteTopic } from '../lib/reviews';
 
 export interface LandingPoint {
   icon: IconName;
@@ -33,6 +34,8 @@ export interface LandingPage {
   questions: string[];
   /** The campaign name for this page's ad link. */
   campaign: string;
+  /** What the page is about, to pick the review quotes that fit it best. */
+  about: QuoteTopic;
 }
 
 const { inspection, insuranceClaims, financing, business, serviceArea, contact } = facts;
@@ -75,6 +78,7 @@ export const landingPages: LandingPage[] = [
     points: [...byDrone, ...notHome, ...inWriting, calledBack, local],
     questions: ['cost', 'be-home', 'drone-or-walk', 'after-inspection'],
     campaign: 'roof-inspection',
+    about: 'inspection',
   },
   {
     slug: 'roof-replacement',
@@ -86,6 +90,7 @@ export const landingPages: LandingPage[] = [
     points: [calledBack, ...byDrone, ...inWriting, ...financed, local],
     questions: ['replacement-cost', 'repair-or-replace', 'financing', 'coastal-materials'],
     campaign: 'roof-replacement',
+    about: 'replacement',
   },
   {
     slug: 'storm-damage',
@@ -102,6 +107,7 @@ export const landingPages: LandingPage[] = [
     },
     questions: ['storm-damage-signs', 'after-storm', 'insurance-pay', 'file-claim'],
     campaign: 'storm-damage',
+    about: 'storm',
   },
   {
     slug: 'roof-repair',
@@ -113,6 +119,7 @@ export const landingPages: LandingPage[] = [
     points: [calledBack, ...byDrone, ...inWriting, ...notHome, local],
     questions: ['leak-now', 'repair-or-replace', 'cost', 'be-home'],
     campaign: 'roof-repair',
+    about: 'repair',
   },
 ];
 

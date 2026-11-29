@@ -100,8 +100,45 @@ reviews:
   google:
     rating: 5.0
     count: 11
-    asOf: "2026-11-19"
-    url: https://share.google/wepCy5SeWsGcWvBwv
+    asOf: "2026-11-29"
+    # Opens our reviews on Google.
+    url: https://search.google.com/local/reviews?placeid=ChIJ69QyX5eErEIR5Vzrlmua6DI
+    # Our listing on Google Maps. Tells search engines the site and the listing are one business.
+    listingUrl: https://www.google.com/maps?cid=3668351683377454309
+    # Customers' own words from our Google reviews. Copy whole sentences and change nothing.
+    # First name and last initial, and the stars that review gave. Leave out any sentence about price.
+    # about: the pages a quote suits best (replacement, repair, storm, inspection).
+    quotes:
+      - name: Amberlee P.
+        stars: 5
+        about: [replacement, storm]
+        text: >-
+          They walked me through the process, answered all of my questions, and completed the work ahead of schedule.
+          The new roof looks fantastic and has held up perfectly through a few storms already.
+      - name: Nick J.
+        stars: 5
+        about: [replacement, repair, inspection]
+        text: >-
+          They showed up on time, wrapped up the job super quick, and cleaned up the job-site before they left.
+          Hard to find companies that will go the extra mile like these guys.
+      - name: C.
+        stars: 5
+        about: [repair, inspection]
+        text: >-
+          Very friendly and professional company. My roof had a big leak in the living room and I can’t even tell
+          you how relieving it was working with these people. They were quick and easy. I definitely recommend them!!
+      - name: Tammy B.
+        stars: 5
+        about: [replacement]
+        text: >-
+          We just had our roof replaced and they did an excellent job. I highly recommend their services for your
+          roofing needs.
+      - name: Jay O.
+        stars: 5
+        about: [inspection, repair]
+        text: >-
+          Very professional company, my experience they were very easy to deal with and the quality of workmanship
+          was leaps and bounds above others I have quoted.
 
 # Any price the site or the assistant may state. Empty: the site states no prices.
 prices: []
@@ -132,7 +169,8 @@ estimate:
 pipeline:
   estimateTurnaround: "" # finishes "Your estimate will be ready ...", e.g. "within 2 business days". Blank: "soon".
   followUpDays: [2, 7, 21] # follow-up emails after an estimate goes out, until the customer answers
-  reviewUrl: "" # the "ask for reviews" link from your Google Business Profile. Blank: the reviews link above.
+  # Where a customer writes a review: the "ask for reviews" link for our Google listing. Blank: the reviews link above.
+  reviewUrl: https://search.google.com/local/writereview?placeid=ChIJ69QyX5eErEIR5Vzrlmua6DI
   # What the customer's page says to do before a roof job's day. Short lines. Add one only if every crew does it.
   jobDayPrep:
     - Move cars out of the driveway the evening before.
@@ -155,8 +193,38 @@ insuranceClaims:
   youDo: You file the claim and settle it with your insurance company.
 
 # Only real photos of our own jobs, each with the homeowner's OK.
-# Example entry: { file: smith-roof-after.jpg, alt: "New shingle roof in Calabash", homeownerOk: "2026-12-01" }
-photos: []
+# The files are in src/assets/work/. To add one: put the photo there (no house number,
+# no license plate, no other company's sign in it) and add an entry here.
+#   alt          what the photo shows, for someone who can't see it
+#   caption      the short line under it. Say only what the photo shows. Blank: none.
+#   job + stage  two photos of one job, one "during" and one "after", are shown side by side
+#   homeownerOk  who said it can be shown, and when
+# These five are from our own Google listing, where we posted them in spring 2025.
+photos:
+  - file: beach-house-tear-off.jpg
+    alt: A beach house seen from above with most of its old shingles torn off and bundles of new shingles lined up along the ridge. The ocean is behind it.
+    caption: Old shingles off, down to the bare wood.
+    job: beach-house
+    stage: during
+    homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
+  - file: beach-house-new-roof.jpg
+    alt: The same beach house seen from above with its new dark shingle roof finished. The ocean is behind it.
+    caption: The same house with its new roof.
+    job: beach-house
+    stage: after
+    homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
+  - file: porch-house-tear-off.jpg
+    alt: Three roofers working on the roof of a one-story house. Tarps cover the shrubs along the front porch.
+    caption: Tarps over the shrubs while the old roof comes off.
+    homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
+  - file: new-build-roof.jpg
+    alt: A house under construction with a finished gray shingle roof and tall pines behind it.
+    caption: A new roof on a new build.
+    homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
+  - file: green-shingle-ridge.jpg
+    alt: Looking along the ridge of a new green shingle roof toward a field and trees.
+    caption: Green shingles, looking down the ridge.
+    homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
 
 texts:
   maxPerBooking: 12 # the most texts one customer gets, from booking through the roof job. Shown on the booking form.

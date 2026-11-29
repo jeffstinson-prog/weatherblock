@@ -5,6 +5,7 @@ import BookCall from './BookCall.astro';
 import BookCard from './BookCard.astro';
 import Icon from './Icon.astro';
 import PageHero from './PageHero.astro';
+import Work from './Work.astro';
 import { facts } from '../facts';
 import { getArticle } from '../help/load';
 import { serviceMeta } from '../lib/services';
@@ -48,6 +49,9 @@ const estimate = serviceKey === 'replacement' && facts.estimate.on;
       </aside>
     </div>
   </div>
+
+  {/* New roofs are what our photos show, so they go on the page about new roofs. */}
+  {serviceKey === 'replacement' && <Work id="svc-work-h" />}
 
   {answers.length > 0 && (
     <section class="section tight sand" aria-labelledby="sq-h">
