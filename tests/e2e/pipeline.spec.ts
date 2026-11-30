@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import postgres from 'postgres';
-import { expectAccessible, expectNoSideScroll } from './helpers';
+import { TEXTS_ON, expectAccessible, expectNoSideScroll } from './helpers';
 
 const DB = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_e2e';
 const SECRET = process.env.SUPABASE_JWT_SECRET ?? 'e2e-only-jwt-secret-0123456789abcdef';
@@ -161,8 +161,8 @@ test('the owner schedules the job, weather moves the day, and the customer sees 
   const sql = postgres(DB);
   const moved = await sql`select channel, body from wb.messages where booking_id = ${bookingId} and kind = 'job_moved' order by channel`;
   await sql.end();
-  expect(moved.map((m) => m.channel)).toEqual(['email', 'sms']);
-  expect(moved.find((m) => m.channel === 'sms')!.body).toContain('because of the weather');
+  expect(moved.map((m) => m.channel)).toEqual(TEXTS_ON ? ['email', 'sms'] : ['email']);
+  expect(moved.find((m) => m.channel === (TEXTS_ON ? 'sms' : 'email'))!.body).toMatch(/because of the weather/i);
 
   await page.goto(`/b/#${token}`);
   const job = page.locator('.estimate-card', { hasText: 'Your roof job' });

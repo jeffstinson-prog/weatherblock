@@ -12,6 +12,16 @@ import * as o from '../../src/server/owner';
 import * as p from '../../src/server/pipeline';
 import { addDays, local } from '../../src/server/reminders';
 
+// These tests cover texts as they work when they're turned on (texts.on in facts.yaml).
+// The email-only setting has its own tests, in email-only.test.ts.
+const textsWere = facts.texts.on;
+beforeAll(() => {
+  facts.texts.on = true;
+});
+afterAll(() => {
+  facts.texts.on = textsWere;
+});
+
 const url = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_test';
 let owner: Owner;
 const ADDRESS = 'PO Box 100, Ocean Isle Beach, NC 28469';

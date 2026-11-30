@@ -43,18 +43,17 @@ The full list of settings is in `.env.example`.
 
 ## 2. Texts: carrier registration (A2P 10DLC)
 
-US carriers block business texts from unregistered numbers. Registration takes
-days to a few weeks and needs the live site, with its privacy and text message
-pages, on the real domain. Until it's approved, texts are recorded in the owner
-app and not sent; email works from day one. The form's boxes, ready to paste, are
-in [`GO-LIVE.md`](GO-LIVE.md), step 4.
+US carriers block business texts from unregistered numbers. **Paused November 30:**
+the site is email only (`texts.on: false` in `facts.yaml`) until JT upgrades the Twilio
+account. Every click, and every box ready to paste, is in [`GO-LIVE.md`](GO-LIVE.md), step 4.
+Turn texts on before the campaign step, so the reviewers see the checkbox.
 
-- [ ] **Brand**: WeatherBlock Roofing Incorporated, EIN, the principal office address on file with the state, website, contact.
-- [ ] **Campaign**: "Low volume mixed" (about $1.50 a month), or "Customer care" if Twilio steers you there. One-time fees run about $20 (brand plus vetting).
-  - Description: for customers who book a roof inspection online and opt in: appointment confirmations, reminders, "on my way", schedule changes, a note when their estimate is ready, and for roof work they agree to, the scheduled day, a reminder the day before and weather changes. No marketing.
-  - Sample messages: copy them from `src/server/messaging/templates.ts` and `src/server/messaging/pipeline-templates.ts`.
-  - How people opt in: an optional, unchecked box on step 4 of the booking form at `/book/`, with the exact wording shown there. Terms at `/text-messages/`, privacy at `/privacy/`.
-  - Opt-out STOP, help HELP.
+- [ ] Twilio account upgraded (JT created the account November 30).
+- [ ] Business profile in Trust Hub: legal name, address and EIN exactly as on the IRS EIN letter.
+- [ ] A 910 number in a Messaging Service, with the site's webhook and the HELP, STOP and START replies.
+- [ ] **Brand**: Low-Volume Standard ($4.50 once).
+- [ ] **Campaign**: Low Volume Mixed ($15 review once, $1.50 a month). The site carries what the reviewers check (November 30): the opt-in box on the booking form with links to the terms and privacy pages; on the privacy page, message frequency, "message and data rates may apply" and the non-sharing statement; and on the terms page, the exact opt-in words with a screenshot at `/sms/opt-in.png`.
+- [ ] After approval: the three Twilio variables in Netlify, then a test text.
 
 ## 3. Facts (`facts.yaml`)
 

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
-import { expectAccessible, expectNoSideScroll } from './helpers';
+import { TEXTS_ON, expectAccessible, expectNoSideScroll } from './helpers';
 
 const DB = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_e2e';
 const SECRET = process.env.SUPABASE_JWT_SECRET ?? 'e2e-only-jwt-secret-0123456789abcdef';
@@ -111,8 +111,14 @@ test('sign in, then work a booking from a phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Save notes' }).click();
   await expect(page.getByRole('status')).toHaveText('Notes saved.');
 
-  await page.getByRole('button', { name: '20 min' }).click();
-  await expect(page.getByRole('status')).toHaveText('Sent: on the way, about 20 minutes.');
+  if (TEXTS_ON) {
+    await page.getByRole('button', { name: '20 min' }).click();
+    await expect(page.getByRole('status')).toHaveText('Sent: on the way, about 20 minutes.');
+  } else {
+    // Email only for now: the app doesn't offer to text, and says how to reach them instead.
+    await expect(page.getByRole('region', { name: 'On my way' })).toContainText('Texts are off for now. Call or text');
+    await expect(page.getByRole('button', { name: '20 min' })).toHaveCount(0);
+  }
 
   await page.getByRole('button', { name: 'Pick a new time' }).click();
   // The last open day: the booking tests use the first days, so the two never compete.
@@ -129,7 +135,7 @@ test('sign in, then work a booking from a phone', async ({ page }) => {
   await expect(page.locator('.lead-line .chip')).toHaveText('Done');
 
   await page.getByText(/^Messages \(/).click();
-  await expect(page.locator('.log').first()).toContainText('is on the way');
+  if (TEXTS_ON) await expect(page.locator('.log').first()).toContainText('is on the way');
   await expectNoSideScroll(page);
 });
 

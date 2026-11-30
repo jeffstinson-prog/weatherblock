@@ -22,6 +22,8 @@ const props = {
   phone: facts.contact.phone,
   phoneHref: telHref(),
   consentText: smsConsentText(facts.business.name, facts.texts.maxPerBooking),
+  // Off: no texts box on the form; everything comes by email.
+  textsOn: facts.texts.on,
   bookLabel: facts.derived.bookLabel,
   bookEstimateLabel: facts.derived.bookEstimateLabel,
   free: inspection.free,

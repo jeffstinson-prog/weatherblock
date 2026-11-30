@@ -36,6 +36,8 @@ Tests run the same migrations on plain Postgres 16 or newer, with a few stand-in
 
 Email goes through Resend, texts through Twilio. Every message is written to `wb.messages` first, then sent.
 
+- **Texts on or off: `texts.on` in `facts.yaml`.** Off (since November 30, until the Twilio account is registered), the site is email only: the booking form has no texts box, the server records nobody as agreeing to texts whatever a page sends, no text goes out or is recorded, the evening-before reminder goes by email to everyone, and the owner app hides "On my way" and the text alert setting. The help answer, the assistant, the text message terms and the privacy page say texts are off for now. Turning it on brings all of it back, and the tests check both ways.
+
 - **No keys, no sending.** Without `RESEND_API_KEY` or the Twilio keys, messages are recorded as `logged` and never leave. The confirmation screen only says "we emailed" or "we texted" when one really went out.
 - **Customer:** confirmation (email always, text if they agreed), a reminder 6 to 9 pm the evening before and from 7:30 am the morning of, "on my way", and a note when the time changes or is cancelled.
 - **After the visit:** a thank-you when an owner marks it done, "your estimate is ready" with the private link, then follow-up emails on the days in `facts.yaml` (2, 7 and 21), 9 am to 6 pm, at least a day apart. Follow-ups stop on an answer, a question, any text from the customer, or an owner's tap, and wait until `business.mailingAddress` is set (CAN-SPAM). For a roof job: the day it's set, a reminder the evening before, a message when it moves (with "because of the weather" when that's why), and thanks when it's done, with one Google review request when a mailing address is on file.

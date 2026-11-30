@@ -1,11 +1,11 @@
 ---
 import Legal from '../components/Legal.astro';
 import { facts } from '../facts';
-const { business, contact } = facts;
+const { business, contact, texts } = facts;
 const who = business.legalName || business.name;
 ---
 
-<Legal title="Privacy" description={`What ${business.name} collects, why, and who sees it.`} updated="2026-11-23">
+<Legal title="Privacy" description={`What ${business.name} collects, why, and who sees it.`} updated="2026-11-30">
   <p>{who} ("we") runs this website. This page says what we collect, why, and who sees it. Questions: <a href={`mailto:${contact.email}`}>{contact.email}</a> or {contact.phone}.</p>
 
   <h2>What we collect when you book</h2>
@@ -48,10 +48,21 @@ const who = business.legalName || business.name;
     <li>Google (address lookup, the satellite image of the home, the roof measurement from aerial imagery, and our calendar)</li>
     <li>Anthropic (runs the automated assistant and reads the questions you type into it)</li>
   </ul>
+  <p>The list above excludes text message opt-in data and consent. We don't share them with any third party.</p>
   <p>If you click through to {facts.financing.provider || 'a financing company'}, that company's own privacy policy applies to what you give them.</p>
 
   <h2>Text messages</h2>
-  <p>We send automated texts only if you agree on the booking form. If you ask for an estimate, one of us may call or text the number you gave us about it. We do not share your mobile number or your consent to receive texts with any third party or affiliate for marketing or promotional purposes. Text message opt-in data and consent are never shared with third parties, except the companies that deliver our texts for us. Reply STOP to any text to stop. <a href="/text-messages/">Text message terms</a>.</p>
+  {!texts.on && <p>We don't send automated texts right now. When we do, it will only be to people who agree on the booking form.</p>}
+  <p>
+    We send automated texts only if you agree on the booking form. They're about your inspection, your estimate and any roof work you go ahead
+    with: up to {texts.maxPerBooking} messages per booking. Message frequency varies. Message and data rates may apply. Reply STOP to any text
+    to stop, or HELP for help. <a href="/text-messages/">Text message terms</a>.
+  </p>
+  <p>
+    We do not share, sell or rent your mobile number, your text message opt-in or your consent to receive texts to any third party or
+    affiliate, for marketing or promotional purposes or for any other reason.
+  </p>
+  <p>If you ask for an estimate, one of us may call or text you about it, person to person. That doesn't sign you up for our automated texts.</p>
 
   <h2>Cookies and tracking</h2>
   <p>No ads on this site, no tracking cookies, no analytics scripts.</p>

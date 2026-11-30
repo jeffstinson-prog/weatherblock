@@ -190,3 +190,65 @@ describe('job photos and review quotes on the built pages', () => {
     expect(seen).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('what the texts reviewers check', () => {
+  // Twilio's campaign review reads the privacy page, the terms page and the opt-in.
+  // A review that fails costs $15 and days, so these are checked on every build.
+  const read = (path: string) => visibleText(readFileSync(join(root, path, 'index.html'), 'utf8'));
+  const consent = `Text me about my inspection, my estimate and any roof work I go ahead with. ${facts.business.name} will send confirmations, reminders and updates, up to ${facts.texts.maxPerBooking} messages per booking. Message and data rates may apply. Reply STOP to opt out, HELP for help. Texting is optional.`;
+
+  it('the privacy page gives the frequency and the rates, and shares no opt-in data with anyone', () => {
+    const privacy = read('privacy');
+    expect(privacy).toContain(`up to ${facts.texts.maxPerBooking} messages per booking`);
+    expect(privacy).toContain('Message frequency varies.');
+    expect(privacy).toContain('Message and data rates may apply.');
+    expect(privacy).toContain('Reply STOP to any text to stop, or HELP for help.');
+    expect(privacy).toContain('The list above excludes text message opt-in data and consent. We don\'t share them with any third party.');
+    expect(privacy).toMatch(/We do not share, sell or rent your mobile number, your text message opt-in or your consent to receive texts to any third party or affiliate/);
+    // No exception that reads as sharing: reviewers reject "except ..." next to opt-in data.
+    expect(privacy).not.toMatch(/except the compan/i);
+  });
+
+  it('the terms page has what reviewers look for, and the opt-in words and screenshot once texts are on', () => {
+    const terms = read('text-messages');
+    expect(terms).toContain(`Up to ${facts.texts.maxPerBooking} messages per booking.`);
+    for (const line of ['Message and data rates may apply.', 'Message frequency varies.', 'Carriers are not liable for delayed or undelivered messages.']) {
+      expect(terms).toContain(line);
+    }
+    expect(terms).toMatch(/Reply STOP to stop getting texts\. Reply HELP for help\./);
+    // The screenshot is served either way, ready for the review.
+    const png = readFileSync(join(root, 'sms', 'opt-in.png'));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([780, 1578]);
+    const html = readFileSync(join(root, 'text-messages', 'index.html'), 'utf8');
+    if (facts.texts.on) {
+      expect(terms).toContain(consent);
+      expect(html).toMatch(/<img[^>]+src="\/sms\/opt-in\.png"[^>]+width="780"[^>]+height="1578"/);
+    } else {
+      // Email only: the page says so, and doesn't describe a checkbox nobody can see.
+      expect(terms).toContain("We don't send automated texts right now.");
+      expect(terms).not.toContain(consent);
+      expect(html).not.toContain('/sms/opt-in.png');
+    }
+  });
+
+  it('the booking form is handed the same words', () => {
+    // Both pages get them from one function; the booking form's copy rides in the page it's built into.
+    for (const page of ['book', join('estimate', 'book')]) {
+      expect(readFileSync(join(root, page, 'index.html'), 'utf8'), page).toContain(consent);
+    }
+  });
+
+  it('while texts are off, the site says so wherever texts come up, and offers none', () => {
+    if (facts.texts.on) return;
+    expect(read('privacy')).toContain("We don't send automated texts right now.");
+    const answer = read(join('help', 'texts'));
+    expect(answer).toContain('Not for now. We email your booking confirmation, a reminder the evening before, and any change to your time.');
+    expect(answer).not.toContain('Only if you say yes on the booking form');
+    // The booking form is told not to show the texts box.
+    for (const page of ['book', join('estimate', 'book')]) {
+      expect(readFileSync(join(root, page, 'index.html'), 'utf8'), page).toMatch(/textsOn&quot;:\[0,false\]/);
+    }
+  });
+});
+

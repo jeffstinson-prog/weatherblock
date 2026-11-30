@@ -32,6 +32,15 @@ export const smsProvider = (): 'twilio' | 'log' =>
 
 export const emailProvider = (): 'resend' | 'log' => (read('RESEND_API_KEY') ? 'resend' : 'log');
 
+/**
+ * Automated texts are on (facts.yaml, texts.on). Off: the site is email only and
+ * no text goes out, to customers or owners. Read on every call, never kept.
+ */
+export const textsOn = (): boolean => facts.texts.on;
+
+/** A customer gets a text only when texts are on and they agreed to them. */
+export const mayText = (consent: boolean): boolean => textsOn() && consent;
+
 export function emailFrom(): string {
   return read('EMAIL_FROM') ?? `${facts.business.name} <bookings@${facts.web.domain}>`;
 }
@@ -99,6 +108,8 @@ async function deliverEmail(m: OutMessage, idempotencyKey: string): Promise<stri
 /** Record, then deliver. */
 export async function send(m: OutMessage): Promise<Outcome> {
   if (!m.to) return 'no_recipient';
+  // Email only: nothing is sent or recorded as a text.
+  if (m.channel === 'sms' && !textsOn()) return 'no_recipient';
   if (m.channel === 'sms' && (await optedOut(m.to))) return 'opted_out';
   if (m.channel === 'sms' && m.audience === 'customer' && m.bookingId && (await textsSent(m.bookingId)) >= facts.texts.maxPerBooking) {
     // The booking form promises a limit. Past it, the customer still gets email.

@@ -44,7 +44,12 @@ function factLines(): string[] {
     );
   }
   add('Financing', f.financing.provider && `${f.financing.provider}. ${f.financing.disclosure} ${f.financing.notes.join(' ')}`);
-  add('Texts', `texts about the inspection, the estimate and any roof work, only with the customer's OK, up to ${f.texts.maxPerBooking} per booking, reply STOP to stop`);
+  add(
+    'Texts',
+    f.texts.on
+      ? `texts about the inspection, the estimate and any roof work, only with the customer's OK, up to ${f.texts.maxPerBooking} per booking, reply STOP to stop`
+      : `we don't send automated texts right now; the booking confirmation, a reminder the evening before and any change come by email. People can still call or text us at ${f.contact.phone}`,
+  );
   return lines;
 }
 

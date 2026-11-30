@@ -7,7 +7,7 @@ import type { BookingSummary } from './booking';
 import { asService } from './db';
 import { config } from './env';
 import { manageToken, manageUrl } from './tokens';
-import { send, type Outcome } from './messaging/send';
+import { send, type Outcome, mayText } from './messaging/send';
 import { pushBookingChanged, pushNewBooking } from './messaging/push-templates';
 import { pushToOwners } from './push';
 import {
@@ -106,7 +106,7 @@ export async function bookingCreated(booking: BookingSummary, link: string): Pro
   const email = emailConfirmation(b, link, site);
   const [emailOutcome, smsOutcome] = await Promise.all([
     send({ bookingId: b.id, channel: 'email', audience: 'customer', kind: 'confirmation', to: b.email, ...email, dedupeKey: `confirmation:email:${b.id}` }),
-    b.smsConsent
+    mayText(b.smsConsent)
       ? send({ bookingId: b.id, channel: 'sms', audience: 'customer', kind: 'confirmation', to: b.mobile, text: smsConfirmation(b, link), dedupeKey: `confirmation:sms:${b.id}` })
       : Promise.resolve<Outcome>('no_recipient'),
     alertOwners('new', b),
@@ -128,7 +128,7 @@ export async function bookingChanged(
   const key = `${kind}:${b.id}:${b.slotId}:${Date.now()}`;
   await Promise.allSettled([
     send({ bookingId: b.id, channel: 'email', audience: 'customer', kind, to: b.email, ...email, dedupeKey: `${key}:email` }),
-    b.smsConsent ? send({ bookingId: b.id, channel: 'sms', audience: 'customer', kind, to: b.mobile, text, dedupeKey: `${key}:sms` }) : Promise.resolve(),
+    mayText(b.smsConsent) ? send({ bookingId: b.id, channel: 'sms', audience: 'customer', kind, to: b.mobile, text, dedupeKey: `${key}:sms` }) : Promise.resolve(),
     // When the customer made the change, tell the owners. When an owner did, they already know.
     opts.byOwner ? Promise.resolve() : alertOwners(kind, b, opts.previousStartsAt),
   ]);
@@ -138,6 +138,6 @@ export async function bookingChanged(
 export async function onMyWay(bookingId: string, who: string, minutes: number): Promise<Outcome> {
   const b = await loadDetails(bookingId);
   if (!b) return 'no_recipient';
-  if (!b.smsConsent) return 'no_recipient';
+  if (!mayText(b.smsConsent)) return 'no_recipient';
   return send({ bookingId: b.id, channel: 'sms', audience: 'customer', kind: 'on_my_way', to: b.mobile, text: smsOnMyWay(who, minutes) });
 }

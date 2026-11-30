@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import Icon from '../icons/Icon';
 import { ApiError, api } from './api';
 import { shortDay, townOf, windowLabel } from '../booking/format';
-import { Avatar, Failed, Loading, PersonSelect, Segmented, Sheet, addDays, customerHref, todayKey, useAction, useData, type Person } from './ui';
+import { Avatar, Failed, Loading, PersonSelect, Segmented, Sheet, addDays, appFacts, customerHref, todayKey, useAction, useData, type Person } from './ui';
 
 export interface Crew {
   id: string;
@@ -255,7 +255,7 @@ export function JobSheet(props: { job: { bookingId: string; name: string; crewId
     try {
       await api(`booking/${j.bookingId}`, { body: { action: 'job_schedule', job: { crewId, day, force } } });
       const crew = props.crews.find((c) => c.id === crewId);
-      props.onDone(`${j.name.split(' ')[0]}'s roof job is set for ${dateHead(day)} with ${crew?.name ?? 'the crew'}. They'll get a text and an email.`);
+      props.onDone(`${j.name.split(' ')[0]}'s roof job is set for ${dateHead(day)} with ${crew?.name ?? 'the crew'}. They've been told.`);
     } catch (err) {
       const e = err as ApiError;
       if (e.code === 'crew_full') setFull(e.message);
@@ -317,7 +317,7 @@ export function JobSheet(props: { job: { bookingId: string; name: string; crewId
             {j?.day ? 'Move the job' : 'Schedule'}
           </button>
         </div>
-        <p class="small muted">The customer gets a text and an email with the day. Moving it tells them the new day.</p>
+        <p class="small muted">The customer is told the day by email{appFacts.textsOn ? ', and by text if they signed up for texts' : ''}. Moving it tells them the new day.</p>
       </form>
     </Sheet>
   );

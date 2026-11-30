@@ -28,7 +28,7 @@ import Tasks from './Tasks';
 import Team from './Team';
 import Today from './Today';
 import Upcoming from './Upcoming';
-import type { Person } from './ui';
+import { appFacts, type Person } from './ui';
 
 export interface AppProps {
   businessName: string;
@@ -36,6 +36,8 @@ export interface AppProps {
   phone: string;
   /** The ad landing pages, each with its tagged links. */
   adLinks?: AdLink[];
+  /** Automated texts are on. Off: email only, and nothing in the app offers to text. */
+  textsOn?: boolean;
 }
 
 function parse(hash: string): { view: string; arg: string } {
@@ -107,6 +109,7 @@ const SIDE_PARENT: Record<string, string> = {
 };
 
 export default function OwnerApp(props: AppProps) {
+  appFacts.textsOn = Boolean(props.textsOn);
   const [state, setState] = useState<'loading' | 'out' | 'in'>('loading');
   const [route, setRoute] = useState(parse(location.hash));
   const [team, setTeam] = useState<{ me: string; owners: Person[]; due: number }>({ me: '', owners: [], due: 0 });

@@ -16,7 +16,7 @@ const adLinks = facts.estimate.on
   <link slot="head" rel="manifest" href="/app/manifest.webmanifest" />
   <meta slot="head" name="apple-mobile-web-app-capable" content="yes" />
   <meta slot="head" name="apple-mobile-web-app-title" content={facts.business.shortName || facts.business.name} />
-  <OwnerApp client:only="preact" businessName={facts.business.name} domain={facts.web.domain} phone={facts.contact.phone} adLinks={adLinks} />
+  <OwnerApp client:only="preact" businessName={facts.business.name} domain={facts.web.domain} phone={facts.contact.phone} adLinks={adLinks} textsOn={facts.texts.on} />
   <noscript><p>The owner app needs JavaScript.</p></noscript>
   <script src="../../scripts/owner-sw.ts"></script>
 </Base>

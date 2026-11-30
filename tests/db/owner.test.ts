@@ -10,6 +10,17 @@ import { fakeCalendar, syncCalendar } from '../../src/server/calendar';
 import { asService, closeDatabase, db, useDatabase } from '../../src/server/db';
 import * as o from '../../src/server/owner';
 import { assignInspector } from '../../src/server/schedule';
+import { facts } from '../../src/facts';
+
+// These tests cover texts as they work when they're turned on (texts.on in facts.yaml).
+// The email-only setting has its own tests, in email-only.test.ts.
+const textsWere = facts.texts.on;
+beforeAll(() => {
+  facts.texts.on = true;
+});
+afterAll(() => {
+  facts.texts.on = textsWere;
+});
 
 const url = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_test';
 const SECRET = 'owner-test-jwt-secret-that-is-long-enough';

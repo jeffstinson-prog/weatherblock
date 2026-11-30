@@ -235,4 +235,9 @@ photos:
     homeownerOk: "2026-11-29: JT said to use the photos from our Google listing"
 
 texts:
+  # Automated texts (Twilio). false: the site is email only. Nobody is offered texts,
+  # none are sent, and confirmations, reminders and updates all go by email (JT,
+  # November 30, 2026, until the Twilio account is upgraded and registered).
+  # Turn on before the carriers' review (GO-LIVE.md, step 4f), so reviewers see the checkbox.
+  on: false
   maxPerBooking: 12 # the most texts one customer gets, from booking through the roof job. Shown on the booking form.

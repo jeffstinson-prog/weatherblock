@@ -1,5 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { load } from 'js-yaml';
+import { readFileSync } from 'node:fs';
+
+/** Automated texts are on (texts.on in facts.yaml). Off: the site is email only, and the tests check that. */
+export const TEXTS_ON = Boolean((load(readFileSync('facts.yaml', 'utf8')) as { texts?: { on?: boolean } }).texts?.on);
 
 /** WCAG 2.2 AA, checked with axe. */
 export async function expectAccessible(page: Page) {
