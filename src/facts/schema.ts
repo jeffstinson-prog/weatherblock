@@ -146,7 +146,7 @@ export const FactsSchema = z.strictObject({
         }),
       'a job needs exactly two photos: one during and one after',
     ),
-  texts: z.strictObject({ maxPerBooking: z.number().int().positive() }),
+  texts: z.strictObject({ on: z.boolean().default(false), maxPerBooking: z.number().int().positive() }),
 });
 
 export type FactsInput = z.infer<typeof FactsSchema>;

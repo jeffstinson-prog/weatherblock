@@ -13,6 +13,16 @@ import * as p from '../../src/server/pipeline';
 import { local } from '../../src/server/reminders';
 import * as q from '../../src/server/requests';
 
+// These tests cover the owners' text alerts as they work when texts are on (texts.on in facts.yaml).
+// The email-only setting has its own tests, in email-only.test.ts.
+const textsWere = facts.texts.on;
+beforeAll(() => {
+  facts.texts.on = true;
+});
+afterAll(() => {
+  facts.texts.on = textsWere;
+});
+
 const url = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_test';
 let owner: Owner;
 

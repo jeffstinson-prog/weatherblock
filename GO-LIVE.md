@@ -11,7 +11,7 @@ Keys and passwords go into Netlify or Supabase, pasted in by you. Never paste th
 | 1b. Your own email | Mail you write from info@ reaches inboxes, not spam | 15 minutes |
 | 2. Sign-in email | The 6-digit code you sign in to the owner app with | 10 minutes |
 | 3. Owners | You and Justin in the owner app | 10 minutes |
-| 4. Texts | Texts to customers who ask for them, and to you | 30 minutes of forms, then a few days for approval |
+| 4. Texts | Texts to customers who ask for them, and to you. Paused for now: email only | 45 minutes of forms, then up to a week for approval |
 | 5. Calendar | Bookings on your Google Calendar, and anything busy there blocks those times | 20 minutes |
 | 6. Open times | Your real hours, days off, and how many inspections at once | 10 minutes |
 | 7. Go live | Production mode, test data cleared, search engines let in | 15 minutes |
@@ -156,47 +156,105 @@ If the code doesn't arrive within a minute, check spam. Still nothing: in Supaba
 
 ## Step 4. Texts (Twilio)
 
-Rough costs, to check in Twilio before you pay: the number about $1.15 a month; registration about $19.50 once ($4.50 for the brand, $15 for the campaign review); the campaign $1.50 a month; each text about a cent.
+**Paused (November 30): the site is email only** until the Twilio account is upgraded. Nobody is offered texts, and everything goes by email. When you're ready, do 4a to 4e, then ask me to turn texts on (`texts.on: true` in `facts.yaml`) before 4f, so the reviewers see the checkbox on the booking form.
 
-1. Go to **twilio.com**, click **Sign up**, and use info@weatherblockroofingnc.com. Verify the email and your mobile when Twilio asks.
-2. Click **Upgrade** at the top of the Console and add a card. A trial account only texts numbers you've verified, and adds a trial notice to every text.
-3. Buy a number. In the left menu: **Phone Numbers**, **Manage**, **Buy a number**. Country: United States. Number: `910`. Tick **SMS**. Click **Search**, then **Buy** next to one you like.
-4. Make the Messaging Service. In the left menu: **Messaging**, **Services**, **Create Messaging Service**.
-   - Name: `WeatherBlock texts`. For what it's for, pick **Notify my users** (or the closest). Click **Create Messaging Service**.
-   - **Add Senders**: sender type **Phone Number**, tick your new number, click **Add Phone Numbers**.
-   - **Set up integration**: under **Incoming Messages**, choose **Send a webhook**. **Request URL**: `https://weatherblockroofingnc.com/api/twilio/sms`, method **HTTP POST**. Replies to your number then show in the owner app, and STOP and START work.
-   - Skip the compliance step here. It's 6, below.
-5. In the service, open **Opt-Out Management** and set the HELP reply to: `WeatherBlock Roofing: appointment texts. For help call (910) 444-1849. Reply STOP to opt out.`
-6. Register with the carriers. In the left menu: **Messaging**, **Regulatory Compliance**, **Onboarding** (it may say **A2P 10DLC**). Twilio walks you through three parts:
-   - **Customer profile**: WeatherBlock Roofing Incorporated, its EIN, corporation, the principal office address on file with the NC Secretary of State, website `https://weatherblockroofingnc.com`, and you or Justin as the contact.
-   - **Brand**: **Low-Volume Standard** (under 6,000 texts a day; it skips the extra vetting fee).
-   - **Campaign**: use case **Low Volume Mixed**. Link it to the **WeatherBlock texts** Messaging Service. Paste these into the boxes:
+Twilio's screens and fees, checked in Twilio's help pages on November 30. New accounts get the new Twilio Console: the menu is down the left side, starting with **Communications**. If a menu name differs, type it into the Console's search bar.
 
-   **Campaign description**
-   > Appointment texts for customers who book a roof inspection on our website and opt in: booking confirmations, reminders, an "on my way" note, schedule changes, a note when their estimate is ready, and for roof work they agree to, the scheduled day, a reminder and weather changes. Also alerts to the business's two owners about new bookings and estimate requests. No marketing.
+Costs: the number about $1.15 a month (the first month is free); registration $19.50 once ($4.50 for the brand, $15 for the campaign review, and the $15 isn't refunded if the review fails); the campaign $1.50 a month; each text about a cent.
 
-   **Message flow (how people opt in)**
-   > Customers opt in on our booking form at https://weatherblockroofingnc.com/book/, step 4 "Your details", with an optional checkbox that is unchecked by default. Booking works without it. The checkbox text: "Text me about my inspection, my estimate and any roof work I go ahead with. WeatherBlock Roofing will send confirmations, reminders and updates, up to 12 messages per booking. Message and data rates may apply. Reply STOP to opt out, HELP for help. Texting is optional." Terms: https://weatherblockroofingnc.com/text-messages/. Privacy: https://weatherblockroofingnc.com/privacy/. The two owners turn on text alerts for themselves in our owner app.
+Order: 4a to 4f now (about 45 minutes in all), then wait for approval (up to a week), then 4g and 4h.
 
-   **Sample messages** (paste three to five)
-   > WeatherBlock Roofing: you're booked for Tue, Dec 1, 8 to 10 am. Ref K7M-3QX. Change or cancel: https://weatherblockroofingnc.com/b/#Q8xT2... Reply STOP to opt out.
+### 4a. Upgrade
 
-   > WeatherBlock Roofing: reminder, we'll be at your home tomorrow between 8 and 10 am. Change or cancel: https://weatherblockroofingnc.com/b/#Q8xT2...
+Have the IRS letter with the company's EIN on it (CP 575 or 147C) next to you. Twilio checks the name and number against the IRS, so type them exactly as the letter has them.
 
-   > WeatherBlock Roofing: Justin is on the way. About 20 minutes.
+1. Click the **Trial** badge at the top of the page, then **Upgrade**, then **Upgrade account**.
+2. **Business**. Legal name and tax address exactly as on the EIN letter. **Next**.
+3. Starting balance **$20**. Auto-recharge on: add $20 when the balance drops below $10, so texts never stop because the balance ran out. **Next**.
+4. Card details, **Upgrade**, then **Finish**.
 
-   > WeatherBlock Roofing: your estimate is ready. See it and let us know what you'd like to do: https://weatherblockroofingnc.com/b/#Q8xT2...
+### 4b. Business profile (Twilio approves it in up to 3 days; carry on meanwhile)
 
-   > WeatherBlock Roofing: your roof job is set for Tue, Dec 8. We'll text you the day before. Questions: (910) 444-1849.
+1. **Communications**, **Trust Hub**, **Profiles**. Open the **Primary Profile** tab and click **Get Started** under **Business Profile**. (Older screens: **Account**, **Trust Hub**, **Customer Profile**, then **Business**.)
+2. General information: legal name and address exactly as on the EIN letter.
+3. Business information:
+   - Business type: **Corporation**. Industry: **Construction**.
+   - Registration ID: **USA: Employer Identification Number (EIN)**, and the number as `00-0000000`.
+   - Regions of operation: **USA and Canada**.
+   - Website: `https://weatherblockroofingnc.com`
+4. Authorized representative: you. First and last name, email `info@weatherblockroofingnc.com`, your title (for example Owner), job position **Other** (or the closest), and a phone number Twilio can call you on.
+5. Notifications: email `info@weatherblockroofingnc.com`. Accept the terms and submit.
 
-   **Other answers:** opt-in keyword START, opt-out STOP, help HELP. Embedded links: yes. Phone numbers: yes. Age-gated content: no. Direct lending: no.
-7. When Twilio emails that the campaign is approved (usually a few days), add three variables in Netlify, **Production** only, then **Trigger deploy**:
-   - `TWILIO_ACCOUNT_SID`: on the Twilio Console's home page, under **Account Info**.
-   - `TWILIO_AUTH_TOKEN`: next to it. Tick **Contains secret values**.
-   - `TWILIO_MESSAGING_SERVICE_SID`: on the Messaging Service's page. It starts with `MG`.
+### 4c. The number for automatic texts
 
-   Don't add them before approval: carriers block texts from numbers that aren't registered.
-8. Test: in the owner app, **More**, **Your alerts**, tick **Text me when a booking comes in or changes**, and tap **Save alerts**. Send an estimate request on the site with your own name and number. A text reaches you within a minute.
+This is a second number, only for the site's automatic texts. Your (910) 444-1849 stays as it is. Replies to the new number come to you: they show in the owner app and are forwarded to your phone and email.
+
+1. **Communications**, **Numbers & senders**, **Set up a new phone number** (it may say **Buy a number**).
+2. United States, area code `910`, with **SMS**. Pick one and buy it. If Twilio asks for a compliance profile, pick the business profile from 4b.
+3. If Twilio then shows a **Finish setting up your number** checklist, it walks through 4d to 4f below in the same order. Either way works.
+
+### 4d. The Messaging Service
+
+1. **Communications**, **Messaging**, **Services**, **Create a Messaging Service**.
+2. Name: `WeatherBlock texts`. What it's for: **Notify my users** (or the closest). **Create**.
+3. **Senders** tab: **Add Senders**, **Phone Number**, tick the new number, **Add Senders**.
+4. **Settings** tab, **Inbound messages**: **Send a webhook**. Request URL `https://weatherblockroofingnc.com/api/twilio/sms`, method **HTTP Post**. **Save**.
+5. **Opt-Out** tab: turn on **Advanced Opt-Out**, click the pencil, and set the three replies. Keep the keywords Twilio lists. **Save**.
+   - Opt-out: `WeatherBlock Roofing: you won't get any more texts from us. Reply START to get them again.`
+   - Opt-in: `WeatherBlock Roofing: texts are back on. Up to 12 msgs per booking. Msg & data rates may apply. Reply HELP for help, STOP to opt out.`
+   - Help: `WeatherBlock Roofing appointment texts. Help: call (910) 444-1849 or email info@weatherblockroofingnc.com. Msg & data rates may apply. Reply STOP to opt out.`
+
+### 4e. The brand
+
+1. **Communications**, **Trust Hub**, **Registrations**, the **A2P Brands** tab, **Create A2P Brand**.
+2. Use the business profile from 4b. Brand type: **Low-Volume Standard** (under 6,000 texts a day, no $41.50 vetting fee).
+3. If it asks for a brand contact email: `info@weatherblockroofingnc.com`.
+4. Submit. The check usually takes minutes, and Twilio emails the result. If it fails, send me the reason before resubmitting: it is nearly always the name or EIN not matching the IRS letter character for character.
+
+### 4f. The campaign (only after the brand is approved)
+
+1. **Communications**, **Trust Hub**, **Registrations**, the **A2P Campaigns** tab, **Create A2P Campaign**.
+2. Brand: WeatherBlock's. Messaging Service: **WeatherBlock texts**. Accept the fees, **Get started**.
+3. Choose **Guided Form**, not AI-Generated. **Get started**.
+4. Use case: **Low Volume Mixed**. If it asks which kinds of messages, pick **Customer Care** and **Account Notifications**.
+5. Paste these. They match the site word for word, which is what the reviewers check.
+
+**Campaign description**
+> Messages are sent by WeatherBlock Roofing, a roofing company in Ocean Isle Beach, NC, to customers who book a roof inspection on our website and check the box to get texts. The messages are about their own appointment and job: a booking confirmation, reminders the day before and the morning of, an "on my way" note, schedule changes, a thank-you after the inspection, a note when their estimate is ready, and, for roof work they go ahead with, the scheduled day, a reminder and weather changes. Our own staff also get alerts about new bookings and estimate requests on their phones. No marketing.
+
+**Message flow (how people opt in)**
+> Customers opt in on our booking form at https://weatherblockroofingnc.com/book/. On step 4, "Your details", there is an optional checkbox that is unchecked by default; booking works without it. The words next to the checkbox: "Text me about my inspection, my estimate and any roof work I go ahead with. WeatherBlock Roofing will send confirmations, reminders and updates, up to 12 messages per booking. Message and data rates may apply. Reply STOP to opt out, HELP for help. Texting is optional." Links to our terms and privacy policy are right under the checkbox. A screenshot of this step and the same words are on our terms page, https://weatherblockroofingnc.com/text-messages/ (screenshot: https://weatherblockroofingnc.com/sms/opt-in.png). Terms and Conditions: https://weatherblockroofingnc.com/text-messages/. Privacy Policy: https://weatherblockroofingnc.com/privacy/. Our staff turn on alerts for their own phones in our staff app. We never buy, sell or share phone numbers.
+
+If there are separate boxes for them, Privacy Policy URL `https://weatherblockroofingnc.com/privacy/` and Terms and Conditions URL `https://weatherblockroofingnc.com/text-messages/`.
+
+**Sample messages** (these are the site's own texts)
+> WeatherBlock Roofing: you're booked for Tue, Dec 8, 8 to 10 am. Ref K7M-3QX. Change or cancel: https://weatherblockroofingnc.com/b/#Q8xT2mVb7Lp4Kc9RzW1yNf3HdJ6sAe0GuTqXo5iYkE8 Reply STOP to opt out.
+
+> WeatherBlock Roofing: reminder, we'll be at your home tomorrow between 8 and 10 am. Change or cancel: https://weatherblockroofingnc.com/b/#Q8xT2mVb7Lp4Kc9RzW1yNf3HdJ6sAe0GuTqXo5iYkE8
+
+> WeatherBlock Roofing: Justin is on the way. About 20 minutes.
+
+> WeatherBlock Roofing: your estimate is ready. See it and let us know what you'd like to do: https://weatherblockroofingnc.com/b/#Q8xT2mVb7Lp4Kc9RzW1yNf3HdJ6sAe0GuTqXo5iYkE8
+
+> WeatherBlock Roofing: your roof job is set for Tue, Dec 15. We'll text you the day before. Questions: (910) 444-1849.
+
+**The rest**
+- Opt-in keywords `START`, opt-out keywords `STOP`, help keywords `HELP`, with the same three replies as 4d, step 5.
+- Embedded links: **Yes**. Embedded phone numbers: **Yes**. Age-gated content: **No**. Direct lending: **No**.
+
+6. Submit. The review takes up to 5 business days, and Twilio emails the result. If it's rejected, send me the reason before resubmitting; each review costs $15.
+
+### 4g. Netlify, after the campaign is approved
+
+Add three variables in Netlify, **Production** only, then **Trigger deploy**. Don't add them before approval: carriers block texts from numbers that aren't registered.
+
+- `TWILIO_ACCOUNT_SID`: on the Twilio Console's home page under **Account Info** (or **Account**, **API keys & tokens**). It starts with `AC`.
+- `TWILIO_AUTH_TOKEN`: next to it. Tick **Contains secret values**.
+- `TWILIO_MESSAGING_SERVICE_SID`: on the **WeatherBlock texts** service's page. It starts with `MG`.
+
+### 4h. Test
+
+In the owner app, **More**, **Your alerts**, tick **Text me when a booking comes in or changes**, and tap **Save alerts**. Send an estimate request on the site with your own name and number. A text reaches you within a minute. Reply to it: your reply shows in the owner app and comes back to you by email.
 
 ## Step 5. The calendar: info@weatherblockroofingnc.com
 

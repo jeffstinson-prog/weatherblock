@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { dayWord, refLabel, windowLabel } from '../../src/booking/format';
-import { expectAccessible, expectBigTapTargets, expectNoSideScroll, watchErrors } from './helpers';
+import { TEXTS_ON, expectAccessible, expectBigTapTargets, expectNoSideScroll, watchErrors } from './helpers';
 
 const DB = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_e2e';
 const NAME = 'Robin Portal';
@@ -86,12 +86,17 @@ test('a booked visit: the tracker, the next step, and who to call', async ({ pag
   await next.getByText('Add it to your calendar').click();
   await expect(next.getByRole('link', { name: /Google Calendar/ })).toHaveAttribute('href', /calendar\.google\.com/);
 
-  // Photos come after the visit; the confirmation is in the messages, once for its email and text.
+  // Photos come after the visit; the confirmation is in the messages once (its email and text together, when texts are on).
   await expect(page.getByRole('region', { name: 'Photos' })).toContainText('Photos from your inspection will show here.');
   const thread = page.getByRole('region', { name: 'Messages' }).locator('.thread > li');
   await expect(thread).toHaveCount(1);
-  await expect(thread.first()).toContainText("You're booked for");
-  await expect(thread.first()).toContainText('Email and text');
+  if (TEXTS_ON) {
+    await expect(thread.first()).toContainText("You're booked for");
+    await expect(thread.first()).toContainText('Email and text');
+  } else {
+    await expect(thread.first()).toContainText('Your roof inspection:');
+    await expect(thread.first()).not.toContainText('and text');
+  }
 
   // Your team: call, text and email, and the visit.
   const team = page.getByRole('region', { name: 'Your team' });

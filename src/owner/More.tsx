@@ -4,6 +4,7 @@ import Icon, { type IconName } from '../icons/Icon';
 import { ApiError, api, auth, download } from './api';
 import { dayKey } from '../booking/format';
 import PushCard from './PushCard';
+import { appFacts } from './ui';
 
 interface Me {
   name: string;
@@ -110,10 +111,14 @@ export default function More(props: { businessName: string }) {
               <label for="my-mobile">Your mobile for alerts</label>
               <input id="my-mobile" type="tel" inputMode="tel" autoComplete="tel" value={me.mobile} onInput={(e) => setMe({ ...me, mobile: (e.currentTarget as HTMLInputElement).value })} />
             </div>
-            <label class="check field" for="alert-sms">
-              <input id="alert-sms" type="checkbox" checked={me.alertSms} onChange={(e) => setMe({ ...me, alertSms: (e.currentTarget as HTMLInputElement).checked })} />
-              <span>Text me when a booking comes in or changes</span>
-            </label>
+            {appFacts.textsOn ? (
+              <label class="check field" for="alert-sms">
+                <input id="alert-sms" type="checkbox" checked={me.alertSms} onChange={(e) => setMe({ ...me, alertSms: (e.currentTarget as HTMLInputElement).checked })} />
+                <span>Text me when a booking comes in or changes</span>
+              </label>
+            ) : (
+              <p class="muted small">Text alerts are off for now. You get an email, and a notification on this phone if you turn them on above.</p>
+            )}
             <label class="check field" for="alert-email">
               <input id="alert-email" type="checkbox" checked={me.alertEmail} onChange={(e) => setMe({ ...me, alertEmail: (e.currentTarget as HTMLInputElement).checked })} />
               <span>Email me too</span>

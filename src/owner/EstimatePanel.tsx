@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ApiError, api } from './api';
 import { dateLong } from '../booking/format';
+import { appFacts } from './ui';
 
 export interface EstimateInfo {
   status: 'draft' | 'sent' | 'accepted' | 'declined' | 'withdrawn';
@@ -264,7 +265,7 @@ export default function EstimatePanel(p: Props) {
               </button>
             </div>
             <p class="muted small">
-              {p.firstName} gets an email{p.smsConsent ? ' and a text' : ''} with a link to see it and answer.
+              {p.firstName} gets an email{p.smsConsent && appFacts.textsOn ? ' and a text' : ''} with a link to see it and answer.
             </p>
           </div>
         )}
@@ -341,7 +342,7 @@ export default function EstimatePanel(p: Props) {
                 )}
               </div>
               <p class="muted small">
-                {p.firstName} gets the date by email{p.smsConsent ? ' and text' : ''}, and a reminder the evening before.
+                {p.firstName} gets the date by email{p.smsConsent && appFacts.textsOn ? ' and text' : ''}, and a reminder the evening before.
               </p>
             </>
           )}

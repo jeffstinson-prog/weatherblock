@@ -10,7 +10,7 @@ import { STALE_MS, whenShownAgain } from '../booking/fresh';
 import { STATUS_LABEL, directions, type Row } from './Today';
 import { ago, promiseLabel } from './promise';
 import PushCard from './PushCard';
-import { customerHref, dueLabel } from './ui';
+import { appFacts, customerHref, dueLabel } from './ui';
 
 interface CallRow {
   id: string;
@@ -350,7 +350,7 @@ export default function Home() {
             </div>
             {next.onMyWayAt ? (
               <p class="small muted">You told them you're on the way, {ago(next.onMyWayAt, now).toLowerCase()}.</p>
-            ) : omw ? (
+            ) : !appFacts.textsOn ? null : omw ? (
               <div class="minutes" role="group" aria-label="On my way: how long?">
                 {MINUTES.map((m) => (
                   <button

@@ -214,6 +214,9 @@ export function duePicks(today = todayKey()): { label: string; value: string | n
 }
 
 /** The mobile number as it goes in an address (#/customer/19105551234). */
+/** Settings the page hands the app once (from facts.yaml). */
+export const appFacts = { textsOn: false };
+
 export const customerHref = (mobile: string) => `#/customer/${mobile.replace(/\D/g, '')}`;
 
 export function ago(iso: string | null, now = Date.now()): string {

@@ -77,7 +77,8 @@ export function toSummary(row: Record<string, unknown>): BookingSummary {
     endsAt: new Date(String(row.ends_at)).toISOString(),
     address: String(row.address),
     firstName: String(row.first_name ?? ''),
-    smsConsent: Boolean(row.sms_consent),
+    // What the customer's page says about texts: only true while texts are on.
+    smsConsent: Boolean(row.sms_consent) && facts.texts.on,
     canChange: Boolean(row.can_change),
     estimate: e
       ? {
@@ -270,7 +271,7 @@ export async function createBooking(raw: unknown): Promise<CreateResult> {
     name: b.contact.name.trim(),
     mobile,
     email,
-    sms_consent: b.contact.smsConsent,
+    sms_consent: facts.texts.on && b.contact.smsConsent,
     sms_consent_text: smsConsentText(facts.business.name, facts.texts.maxPerBooking),
     lead_source: leadSource(b.source),
     heard_about: b.source.heardAbout,

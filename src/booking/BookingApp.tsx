@@ -46,6 +46,8 @@ export interface BookingProps {
   phone: string;
   phoneHref: string;
   consentText: string;
+  /** Automated texts are on. Off: no texts box; the confirmation and updates come by email. */
+  textsOn: boolean;
   bookLabel: string;
   free: boolean;
   serviceAreaShort: string;
@@ -756,29 +758,31 @@ export default function BookingApp(props: BookingProps) {
                 clearError('email');
               }}
             />
-            <div class="field">
-              <label class="check" for="smsConsent">
-                <input
-                  id="smsConsent"
-                  type="checkbox"
-                  checked={draft.contact.smsConsent}
-                  onChange={(e) =>
-                    update((d) => ({ ...d, contact: { ...d.contact, smsConsent: (e.currentTarget as HTMLInputElement).checked } }))
-                  }
-                />
-                <span>{props.consentText}</span>
-              </label>
-              <p class="hint">
-                <a href="/text-messages/" target="_blank" rel="noopener">
-                  Text message terms
-                </a>{' '}
-                and{' '}
-                <a href="/privacy/" target="_blank" rel="noopener">
-                  privacy
-                </a>
-                . We email your confirmation either way.
-              </p>
-            </div>
+            {props.textsOn && (
+              <div class="field">
+                <label class="check" for="smsConsent">
+                  <input
+                    id="smsConsent"
+                    type="checkbox"
+                    checked={draft.contact.smsConsent}
+                    onChange={(e) =>
+                      update((d) => ({ ...d, contact: { ...d.contact, smsConsent: (e.currentTarget as HTMLInputElement).checked } }))
+                    }
+                  />
+                  <span>{props.consentText}</span>
+                </label>
+                <p class="hint">
+                  <a href="/text-messages/" target="_blank" rel="noopener">
+                    Text message terms
+                  </a>{' '}
+                  and{' '}
+                  <a href="/privacy/" target="_blank" rel="noopener">
+                    privacy
+                  </a>
+                  . We email your confirmation either way.
+                </p>
+              </div>
+            )}
             <div class="field">
               <label for="heardAbout">
                 How did you hear about us? <span class="hint">(optional)</span>
@@ -921,8 +925,12 @@ export default function BookingApp(props: BookingProps) {
                   {normalizeMobile(draft.contact.mobile) ? formatMobile(normalizeMobile(draft.contact.mobile)!) : draft.contact.mobile}
                   <br />
                   {draft.contact.email}
-                  <br />
-                  <span class="muted">{draft.contact.smsConsent ? 'Texts: yes' : 'Texts: no'}</span>
+                  {props.textsOn && (
+                    <>
+                      <br />
+                      <span class="muted">{draft.contact.smsConsent ? 'Texts: yes' : 'Texts: no'}</span>
+                    </>
+                  )}
                 </dd>
                 <dd class="edit">
                   <button type="button" class="link-btn" onClick={() => edit(3)}>

@@ -18,6 +18,16 @@ import * as push from '../../src/server/push';
 import { local } from '../../src/server/reminders';
 import { checkLocalSignature } from '../../src/server/storage';
 
+// These tests cover texts as they work when they're turned on (texts.on in facts.yaml).
+// The email-only setting has its own tests, in email-only.test.ts.
+const textsWere = facts.texts.on;
+beforeAll(() => {
+  facts.texts.on = true;
+});
+afterAll(() => {
+  facts.texts.on = textsWere;
+});
+
 const url = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_test';
 const justin: Owner = { userId: randomUUID(), email: 'justin@example.com' };
 const jt: Owner = { userId: randomUUID(), email: 'jt@example.com' };

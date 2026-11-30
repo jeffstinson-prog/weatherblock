@@ -59,11 +59,11 @@ export async function handleInbound(m: Inbound): Promise<{ optedOut: boolean; op
   let forwarded = 0;
   for (const r of await ownerRecipients()) {
     if (r.mobile && r.mobile !== m.from) {
-      await send({ bookingId: booking?.id ?? null, channel: 'sms', audience: 'owner', kind: 'forward', to: r.mobile, text });
-      forwarded++;
+      const out = await send({ bookingId: booking?.id ?? null, channel: 'sms', audience: 'owner', kind: 'forward', to: r.mobile, text });
+      if (out === 'sent' || out === 'logged') forwarded++;
     }
     if (r.email) {
-      await send({
+      const out = await send({
         bookingId: booking?.id ?? null,
         channel: 'email',
         audience: 'owner',
@@ -72,7 +72,7 @@ export async function handleInbound(m: Inbound): Promise<{ optedOut: boolean; op
         subject: `Text from ${who}`,
         text: `${body}${note}\n\nReply by texting ${formatMobile(m.from)} from your phone, or call them.`,
       });
-      forwarded++;
+      if (out === 'sent' || out === 'logged') forwarded++;
     }
   }
   return { optedOut: optOut, optedIn: optIn, forwarded };

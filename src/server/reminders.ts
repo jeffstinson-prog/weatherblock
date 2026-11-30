@@ -4,7 +4,7 @@
 import { TZ } from '../booking/format';
 import { asService } from './db';
 import { config } from './env';
-import { send } from './messaging/send';
+import { mayText, send } from './messaging/send';
 import { emailDayBefore, smsDayBefore, smsMorning } from './messaging/templates';
 import { loadDetails } from './notify';
 import { manageToken, manageUrl } from './tokens';
@@ -66,7 +66,7 @@ export async function runReminders(now = new Date()): Promise<number> {
     if (!b) continue;
     const link = manageUrl(config.siteUrl(), manageToken(b.draftKey));
     const key = `${kind}:${b.id}:${r.slot_id}`;
-    if (b.smsConsent) {
+    if (mayText(b.smsConsent)) {
       const text = kind === 'remind_eve' ? smsDayBefore(b, link) : smsMorning(b);
       const outcome = await send({ bookingId: b.id, channel: 'sms', audience: 'customer', kind, to: b.mobile, text, dedupeKey: key });
       if (outcome === 'sent' || outcome === 'logged') sent++;

@@ -9,7 +9,7 @@ import { normalizeMobile } from '../booking/rules';
 import { asOwner, asPublic, asService, dbErrorCode } from './db';
 import { config } from './env';
 import { addDays, local } from './reminders';
-import { send, type Outcome } from './messaging/send';
+import { send, type Outcome, mayText } from './messaging/send';
 import type { Email } from './messaging/templates';
 import * as t from './messaging/pipeline-templates';
 import { ownerRecipients } from './notify';
@@ -59,7 +59,7 @@ async function tell(
     msg.email
       ? send({ bookingId, channel: 'email', audience: 'customer', kind, to: c.email, ...msg.email, dedupeKey: `${dedupe}:email` })
       : Promise.resolve<Outcome>('no_recipient'),
-    msg.sms && c.smsConsent
+    msg.sms && mayText(c.smsConsent)
       ? send({ bookingId, channel: 'sms', audience: 'customer', kind, to: c.mobile, text: msg.sms, dedupeKey: `${dedupe}:sms` })
       : Promise.resolve<Outcome>('no_recipient'),
   ]);
@@ -623,7 +623,7 @@ export async function runJobReminders(now = new Date()): Promise<number> {
   const ok = (o: Outcome) => o === 'sent' || o === 'logged';
   for (const r of rows) {
     const key = `job_reminder:${r.booking_id}:${tomorrow}`;
-    let out = r.sms_consent ? await tell(r.booking_id, 'job_reminder', key, () => ({ sms: t.smsJobReminder(tomorrow) })) : null;
+    let out = mayText(Boolean(r.sms_consent)) ? await tell(r.booking_id, 'job_reminder', key, () => ({ sms: t.smsJobReminder(tomorrow) })) : null;
     if (!out || (!ok(out.sms) && out.sms !== 'duplicate')) {
       out = await tell(r.booking_id, 'job_reminder', key, (c, link, site) => ({ email: t.emailJobReminder(c, tomorrow, link, site) }));
     }

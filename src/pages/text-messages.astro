@@ -1,11 +1,50 @@
 ---
 import Legal from '../components/Legal.astro';
+import { smsConsentText } from '../booking/rules';
 import { facts } from '../facts';
 const { business, contact, texts } = facts;
+// The same words the booking form shows next to its checkbox, from the same place.
+const consent = smsConsentText(business.name, texts.maxPerBooking);
 ---
 
-<Legal title="Text message terms" description={`How ${business.name} appointment texts work.`} updated="2026-11-20">
-  <p>When you book an inspection, you can choose to get text messages from {business.name} about your inspection, your estimate, and any roof work you go ahead with. Texting is optional. You can book without it.</p>
+<Legal title="Text message terms" description={`How ${business.name} appointment texts work.`} updated="2026-11-30">
+  {!texts.on && (
+    <p class="off-note">
+      <strong>We don't send automated texts right now.</strong> Your confirmation, a reminder the evening before and any change to your time come by
+      email. When we turn texts on, you'll be able to sign up on the booking form, and these terms will apply.
+    </p>
+  )}
+  {texts.on && (
+    <p>
+      {business.name} appointment texts. When you book an inspection, you can choose to get text messages from {business.name} about your inspection,
+      your estimate, and any roof work you go ahead with. Texting is optional. You can book without it.
+    </p>
+  )}
+
+  {texts.on && (
+    <>
+      <h2>How you sign up</h2>
+      <p>
+        On the booking form at <a href="/book/">/book/</a>, the "Your details" step has a checkbox for texts. It starts unchecked, and you can book
+        without ticking it. Next to it, it says:
+      </p>
+      <blockquote class="consent">
+        <p>{consent}</p>
+      </blockquote>
+      <p>Under it are links to these terms and our <a href="/privacy/">privacy page</a>.</p>
+      <figure class="optin-shot">
+        <img
+          src="/sms/opt-in.png"
+          width="780"
+          height="1578"
+          loading="lazy"
+          decoding="async"
+          alt={`The "Your details" step of the booking form on a phone: name, mobile number and email, then an unchecked box that says: ${consent}`}
+        />
+        <figcaption>The checkbox on the booking form, as it looks on a phone.</figcaption>
+      </figure>
+    </>
+  )}
 
   <h2>What we send</h2>
   <ul>
@@ -16,7 +55,7 @@ const { business, contact, texts } = facts;
     <li>A thank-you after the inspection, and a note when your estimate is ready</li>
     <li>If you go ahead with roof work: the day it's scheduled, a reminder the day before, and a message if weather moves it</li>
   </ul>
-  <p>Usually no more than {texts.maxPerBooking} messages per booking. We don't send marketing texts.</p>
+  <p>Up to {texts.maxPerBooking} messages per booking. We don't send marketing texts.</p>
 
   <h2>The fine print</h2>
   <ul>
@@ -27,5 +66,45 @@ const { business, contact, texts } = facts;
     <li>Questions: call {contact.phone} or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</li>
   </ul>
 
-  <p>We never share your mobile number or your consent with anyone for marketing. See our <a href="/privacy/">privacy page</a>.</p>
+  <p>
+    We do not share, sell or rent your mobile number, your text message opt-in or your consent to receive texts to any third party or
+    affiliate. See our <a href="/privacy/">privacy page</a>.
+  </p>
 </Legal>
+
+<style>
+  .off-note {
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-m);
+    background: var(--sand);
+    color: var(--ink);
+  }
+  .consent {
+    margin: 1rem 0;
+    padding: 1rem 1.15rem;
+    border-left: 4px solid var(--logo-blue);
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    background: var(--mist);
+    color: var(--ink);
+  }
+  .consent p {
+    margin: 0;
+  }
+  .optin-shot {
+    margin: 1.5rem 0 0;
+    max-width: 22rem;
+  }
+  .optin-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-2);
+  }
+  .optin-shot figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+</style>

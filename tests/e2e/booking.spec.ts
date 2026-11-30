@@ -2,7 +2,7 @@
 // errors, two people racing for the last spot, and the manage link.
 import { expect, test, type Page } from '@playwright/test';
 import postgres from 'postgres';
-import { expectAccessible, expectNoSideScroll, watchErrors } from './helpers';
+import { TEXTS_ON, expectAccessible, expectNoSideScroll, watchErrors } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -51,7 +51,17 @@ async function stepYou(page: Page, mobile = nextPhone()) {
   await page.getByLabel('Your name').fill('Pat Tester');
   await page.getByLabel('Mobile number').fill(mobile);
   await page.getByLabel('Email').fill('pat@example.com');
-  await page.getByRole('checkbox', { name: /Text me about my inspection/ }).check();
+  const texts = page.getByRole('checkbox', { name: /Text me about my inspection/ });
+  if (TEXTS_ON) {
+    // The texts box starts unchecked, with the terms and privacy links right under it (what the carriers' reviewers check).
+    await expect(texts).not.toBeChecked();
+    await expect(page.getByRole('link', { name: 'Text message terms' })).toHaveAttribute('href', '/text-messages/');
+    await expect(page.getByRole('link', { name: 'privacy', exact: true })).toHaveAttribute('href', '/privacy/');
+    await texts.check();
+  } else {
+    // Email only for now: nobody is offered texts.
+    await expect(texts).toHaveCount(0);
+  }
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Check and book' })).toBeFocused();
 }
@@ -88,7 +98,8 @@ test('books an inspection start to finish on a 320px phone', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Check and book' })).toBeFocused();
   await expect(page.locator('.summary')).toContainText('Metal, 10 to 15 years.');
   await expect(page.getByText('101 Test Beach Dr W')).toBeVisible();
-  await expect(page.getByText('Texts: yes')).toBeVisible();
+  if (TEXTS_ON) await expect(page.getByText('Texts: yes')).toBeVisible();
+  else await expect(page.getByText(/^Texts: /)).toHaveCount(0);
   await expectNoSideScroll(page);
   await bookIt(page);
   await expect(page.getByText(/Reference [0-9A-Z]{3}-[0-9A-Z]{3}/)).toBeVisible();
@@ -104,8 +115,8 @@ test('books an inspection start to finish on a 320px phone', async ({ page }) =>
   expect(saved).toBeNull();
   // No personal data in the address bar at any point.
   expect(page.url()).not.toMatch(/Pat|example|555/);
-  // The confirmation text and email are on their way (logged, since tests have no keys),
-  // the business is alerted, and the screen doesn't claim anything was sent.
+  // The confirmation email (and a text, when texts are on) is on its way (logged, since tests
+  // have no keys), the business is alerted, and the screen doesn't claim anything was sent.
   const ref = (await page.locator('.ref strong').innerText()).replace('-', '');
   const sql = postgres(process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/wb_e2e');
   const sent = await sql`
@@ -113,10 +124,9 @@ test('books an inspection start to finish on a 320px phone', async ({ page }) =>
     where b.ref = ${ref} order by m.audience, m.channel`;
   await sql.end();
   const lines = sent.map((r) => `${r.audience}:${r.channel}:${r.kind}:${r.status}`);
-  expect(lines.filter((l) => l.startsWith('customer'))).toEqual([
-    'customer:email:confirmation:logged',
-    'customer:sms:confirmation:logged',
-  ]);
+  expect(lines.filter((l) => l.startsWith('customer'))).toEqual(
+    TEXTS_ON ? ['customer:email:confirmation:logged', 'customer:sms:confirmation:logged'] : ['customer:email:confirmation:logged'],
+  );
   // The business hears about it too (by email, plus a text once an owner has a mobile on file).
   expect(lines).toContain('owner:email:owner_new:logged');
   await expect(page.getByText(/We emailed|We texted/)).toHaveCount(0);

@@ -8,7 +8,7 @@ import type { Slot } from '../booking/client';
 import { STATUS_LABEL, directions } from './Today';
 import Icon from '../icons/Icon';
 import { shrinkPhoto } from '../booking/client';
-import { Avatar, PersonSelect, customerHref, type Person } from './ui';
+import { Avatar, PersonSelect, appFacts, customerHref, type Person } from './ui';
 import EstimatePanel, { type CrewInfo, type EstimateInfo, type JobInfo, type RoofSuggestion } from './EstimatePanel';
 import RoofPanel, { type RoofSheet } from './RoofPanel';
 
@@ -211,7 +211,9 @@ export default function BookingView(props: { id: string }) {
       {b.status === 'booked' && (
         <section aria-labelledby="omw-h" class="panel">
           <h2 id="omw-h">On my way</h2>
-          {b.smsConsent ? (
+          {!appFacts.textsOn ? (
+            <p>Texts are off for now. Call or text {b.name.split(' ')[0]} from your phone when you're on the way.</p>
+          ) : b.smsConsent ? (
             <>
               <p class="muted small">Texts {b.name.split(' ')[0]} that you're on the way, and about how long.</p>
               <div class="minutes" role="group" aria-label="Minutes away">
