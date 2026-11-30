@@ -5,8 +5,6 @@ import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
 import { canClaimInsured, canClaimLicense, facts, formatDate, has } from '../facts';
 import { roofingContractor } from '../lib/schema-org';
-import { getArticle } from '../help/load';
-const fortifiedAnswer = getArticle('fortified');
 const { business, credentials } = facts;
 const google = facts.reviews.google;
 const showReviews = has('reviews.google.url') && google.rating !== null && google.count !== null;
@@ -22,14 +20,15 @@ const backed: { label: string; value: string }[] = [
 ];
 ---
 
-<Base title="About us" description={`${business.name} is owned by ${facts.derived.ownerNames}, based in ${business.city}, ${business.state}.`} jsonLd={roofingContractor(Astro.site)}>
+<Base title="About us" description={`${business.name} is a roofing company based in ${business.city}, ${business.state}, serving ${facts.serviceArea.short}.`} jsonLd={roofingContractor(Astro.site)}>
   <PageHero title="About us" lede={business.lines[0]} />
 
   <div class="section tight">
     <div class="wrap about">
       <div class="prose">
+        {/* Who is behind the company, in the owners' own sentence from facts.yaml. The site does not name them. */}
         <p class="who">
-          {business.name} is owned by {facts.derived.ownerNames}. {facts.derived.ownerRoles} We're based in {business.city}, {business.state}, and we serve {facts.serviceArea.summary}.
+          {business.about} We're based in {business.city}, {business.state}, and we serve {facts.serviceArea.summary}.
         </p>
         {backed.length > 0 && (
           <dl class="backed">
@@ -40,12 +39,6 @@ const backed: { label: string; value: string }[] = [
               </div>
             ))}
           </dl>
-        )}
-        {credentials.fortified.inProgress && !credentials.fortified.certified && (
-          <p>
-            We're working on our FORTIFIED roofing certification.
-            {fortifiedAnswer && <> <a href={`/help/${fortifiedAnswer.slug}/`}>What a FORTIFIED roof is</a>.</>}
-          </p>
         )}
         {business.legalName && !showRegistration && <p class="small muted">{business.legalName}</p>}
       </div>

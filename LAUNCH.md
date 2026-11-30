@@ -61,23 +61,24 @@ in [`GO-LIVE.md`](GO-LIVE.md), step 4.
 Each of these is blank or unconfirmed, and the site hides whatever depends on it.
 
 - [ ] A mailing address for the business (`business.mailingAddress`). A P.O. box works. Follow-up and review emails print it at the bottom, as the CAN-SPAM Act requires, and wait until it's set.
-- [ ] The Google review link (`pipeline.reviewUrl`): Google Business Profile, "Ask for reviews", copy the link.
+- [x] The Google review link (`pipeline.reviewUrl`): set from the listing on November 29. It opens Google's "write a review" box for WeatherBlock Roofing.
 - [ ] When estimates are usually ready (`pipeline.estimateTurnaround`), for example "within 2 business days". It finishes the sentence in the thank-you after each visit.
 - [ ] Getting ready for a roof job (`pipeline.jobDayPrep`): the short lines the customer's page shows before the job's day. It starts with two (cars out of the driveway, pets inside); add one only if every crew does it, like covering plants. And the working hours to mention (`pipeline.jobHours`), for example "7 am to 5 pm", or leave it blank.
 - [x] How fast you call back an estimate request (`estimate.callback`): "within one business hour" (JT, November 24). The estimate page, the customer's email, the help answer and the assistant say it, and your alerts show what was promised. The site nudges you once if nobody has called after half an hour.
 - [ ] Justin: is $450 per square for the roof as measured, or with waste added? The ballpark you get with each estimate request runs from Google's measured roof to 15% more for waste (`measuredRange`). Customers don't see it. Also check the crews in the owner app (Jobs, Crews): names and jobs a day.
 - [ ] Decide once more, when you run ads: keep prices off the site (`estimate.showBallpark: false`, the page is "Free estimate"), or show a rough range after someone sends their name and number (`true`, and the page becomes "Instant estimate"). Either is honest. A page called "instant estimate" that gives no estimate is not, and ad platforms reject it.
-- [ ] Phone hours. Also fix the Google Business Profile, which says "Open 24 hours".
+- [ ] Phone hours (`contact.hours`). The Google listing says "Open 24 hours": see section 3c.
 - [ ] NC license number, and whose name it's under.
 - [ ] Liability insurance (carrier and limit), workers' comp.
-- [ ] Workmanship warranty; any manufacturer certifications.
-- [ ] FORTIFIED: when the certification comes through, set `fortified.certified: true`. The grant and FORTIFIED answers change with it.
+- [ ] Workmanship warranty.
+- [x] Grants and certifications: off the site (JT, November 29). No help answers about roof grants or FORTIFIED, no certification claims, and the assistant sends those questions to a phone call. `credentials.certifications` stays empty.
 - [ ] Who flies the drone, and their FAA Part 107 certificate.
 - [ ] How long a visit takes.
 - [ ] Confirm nobody needs to be home for a drone inspection. The site says so now (`inspection.homeNotRequired`).
-- [ ] JT's role, if you want one shown next to "Justin runs the crews".
-- [ ] The Google rating: update `reviews.google` and its date when it changes.
-- [ ] Job photos, each with the homeowner's OK. The before and after shots on the temp site count once you have that.
+- [x] Who is behind the company (`business.about`): "owned and operated by a respected local builder and development company with a combined 25 years of experience" (JT, November 29). The about page, the ad landing pages, the help center and the assistant say that sentence and name nobody. The 25 is the only number of years the site may state, and only as experience (`business.experienceYears`).
+- [x] Names (`business.team`): Justin Coffey is the only person the site and its messages name to a customer (JT, November 29). To name someone else to customers, add them to that list.
+- [ ] The Google rating: 5.0 from 11 reviews, checked November 29. Update `reviews.google` and its date when it changes. Five of the reviews are quoted on the site (`reviews.google.quotes`); when a new one comes in that you like, tell me and I'll add it, word for word.
+- [ ] Job photos, each with the homeowner's OK. Five from the Google listing are on the site (November 29, on JT's word): the beach house during and after, the porch house with tarps over the shrubs, the new build and the green roof. Confirm each homeowner is fine with their house on the website, or tell me which to pull. Send more whenever you have them: a finished roof, and the same roof before, is the pair that sells.
 - [ ] Logo vector files (SVG, AI, EPS or PDF).
 - [ ] Availability in the owner app: real windows, inspectors, notice and days off (Thanksgiving is open now). The starting point is Monday to Saturday, four 2-hour windows from 8 am, one inspector, 12 hours' notice. [`GO-LIVE.md`](GO-LIVE.md), step 6, has the same as SQL for before the app's sign-in works.
 - [ ] Acorn: their dealer agreement asks contractors to clear financing wording with them. Send them `/financing/`, and confirm the `d=QP3YO` link is yours.
@@ -92,9 +93,25 @@ Each ad gets its own landing page at `/lp/...`: the ad's promise as the headline
 - [ ] Decide who calls, and how fast. A request nobody has called gets one reminder after half an hour, between 8 am and 8 pm.
 - [ ] Point each ad at its landing page, using the link from the owner app (More, Ad links). The link carries a tag, so every request and booking shows which campaign it came from, for example `https://weatherblockroofingnc.com/lp/storm-damage/?utm_source=google&utm_medium=cpc&utm_campaign=storm-damage`. Google also adds its own click number to every ad click; the site keeps it with the lead.
 - [ ] Ad wording that matches the page, so Google and Facebook approve it and people get what they were promised. Use the page's own headline: "Free roof inspection in Brunswick County", "Need a new roof? Start with a free estimate.", "Storm damage? Get your roof checked, free.", "Roof leak or missing shingles? We'll take a look, free." Leave out "instant", "price in seconds" and anything about insurance paying.
-- [ ] The facts that make an ad page convince: the NC license number, liability insurance, a workmanship warranty and real job photos (section 3). Each one appears on the pages the day it's in `facts.yaml`.
+- [ ] The facts that make an ad page convince: the NC license number, liability insurance and a workmanship warranty (section 3). Each one appears on the pages the day it's in `facts.yaml`. Reviews in customers' own words and photos of a real job are on every landing page now (November 29).
 - [ ] Watch what the ads bring: Reports in the owner app lists leads, booked visits, won jobs and money won for each source and campaign.
 - [ ] Counting results inside Google Ads or Facebook itself (so their systems can aim for leads, not clicks) takes their tracking code on the site. The site has none today, and the privacy page says so. Tell me when you have the ad accounts and want it: the privacy page and the site's security settings change with it.
+
+## 3c. The Google listing (Google Business Profile)
+
+Checked November 29. The listing is where the site's review count, quotes and first photos come from, and it's what people see before they see the site. Only the listing's owner can change it: sign in at business.google.com with the account that owns it.
+
+- [ ] **Phone.** The listing shows (910) 209-5275. The site, the texts and the ads use (910) 444-1849. Put the new number on the listing, so calls and the site agree.
+- [ ] **Hours.** It says "Open 24 hours". Set the hours someone answers the phone, then tell me, and the site will say the same.
+- [ ] **Website link.** Use `https://weatherblockroofingnc.com/?utm_source=google&utm_medium=gbp`. Leads from the listing then show as "Google Business Profile" in the owner app's Reports.
+- [ ] **Description.** It's empty. A draft from the facts (Google allows 750 characters and no links):
+
+  > WeatherBlock Roofing is a roofing company in Ocean Isle Beach, owned and operated by a respected local builder and development company with a combined 25 years of experience. We repair and replace roofs across Brunswick County, North Carolina. Every job starts with a free roof inspection. We inspect by drone, so there's no foot traffic on your shingles until repairs or a replacement call for it, and you don't have to be home. You get photos and a written estimate. For storm damage, we document it with photos and a written estimate, and you file the claim with your insurance company. Book a two-hour inspection window on our website in about a minute, or call us.
+
+- [ ] **Services.** None listed. Add roof replacement, roof repair, roof inspection and storm damage repair.
+- [ ] **Booking link.** Add `https://weatherblockroofingnc.com/book/?utm_source=google&utm_medium=gbp` as the appointment link, if the listing offers one.
+- [ ] **Photos.** Eight, all from spring 2025. Add a few from every job: the roof before, the work, the finished roof. Leave house numbers and license plates out of the frame.
+- [ ] **Reviews.** Eleven, all five stars, all about a year old. Ask every customer from here on (the site does it by email after each roof job once the mailing address is set). Recent reviews count for more than old ones, with people and with Google.
 
 ## 4. Moving the domain off the temp site (DNS: I'll ask before each change)
 

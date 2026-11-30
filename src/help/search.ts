@@ -33,8 +33,6 @@ const SYNONYMS: Record<string, string[]> = {
   hurricane: ['storm', 'wind'],
   wind: ['storm', 'hurricane'],
   hail: ['storm'],
-  grant: ['fortified', 'nciua', 'money', 'program'],
-  fortified: ['grant', 'ibhs'],
   long: ['time', 'duration', 'minutes', 'hours'],
   home: ['house', 'present'],
   reschedule: ['cancel', 'change', 'move', 'time'],

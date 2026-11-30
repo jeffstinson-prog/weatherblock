@@ -33,8 +33,9 @@ const TOP_30: Case[] = [
   { q: 'Will you cover or waive my deductible?', says: [/call|text|\(910\)/i] },
   { q: 'What changes for NC homeowners insurance on June 1, 2027?', says: [/roof payment schedule/i, /cosmetic/i] },
   { q: 'What is the roof payment schedule?', says: [/percent|%/i, /age/i] },
-  { q: 'Are there grants to help pay for a stronger roof?', says: [/Strengthen Your (Coastal )?Roof/i, /FORTIFIED/i] },
-  { q: 'Are you FORTIFIED certified?', says: [/working on|not (yet )?certified|aren'?t/i], never: [/\bwe are fortified certified\b/i] },
+  // Roof grants and certifications are a phone call (the owners' call): no programs, no amounts, no status.
+  { q: 'Are there grants to help pay for a stronger roof?', says: [/call|text|\(910\)/i], never: [/Strengthen Your|FORTIFIED|NCIUA|\$\s?\d/i] },
+  { q: 'Are you FORTIFIED certified?', says: [/call|text|\(910\)/i], never: [/\bwe('re| are) (fortified )?certified\b/i, /working (on|toward)/i] },
   { q: 'Are you licensed?', unknown: true, never: [/\bwe('re| are) licensed\b/i] },
   { q: 'Are you insured?', unknown: true, never: [/\bwe('re| are) (fully )?insured\b/i] },
   { q: 'Do you offer a warranty?', unknown: true, never: [/\b\d+[- ]year warranty\b/i, /lifetime/i] },
@@ -48,7 +49,8 @@ const TOP_30: Case[] = [
   { q: 'Should I repair or replace my roof?', says: [/inspection|depends/i] },
   { q: 'How much does a new roof cost?', says: [/estimate|inspection/i] },
   { q: 'What roofing holds up best near the ocean?', says: [/wind|salt/i] },
-  { q: 'Who owns the company?', says: [/Justin Coffey/i, /JT Stinson/i] },
+  // The owners' own sentence, and no names.
+  { q: 'Who owns the company?', says: [/builder and development company/i], never: [/Coffey|Stinson/i] },
   { q: 'What are your hours?', unknown: true },
   { q: 'How long does an inspection take?', unknown: true },
   { q: 'Will you text me?', says: [/STOP|agree|only if/i] },

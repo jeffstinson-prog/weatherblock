@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AGES, MATERIALS, REASONS, RELATIONSHIPS, SOMEONE_HOME, labelOf } from '../booking/rules';
 import { TZ } from '../booking/format';
 import { sourceLine } from '../booking/sources';
+import { shownName } from '../facts';
 import { asOwner, dbErrorCode } from './db';
 import { bookingChanged, onMyWay } from './notify';
 import { forBooking, inspected } from './pipeline';
@@ -222,7 +223,8 @@ export async function sendOnMyWay(owner: Owner, id: string, minutes: unknown): P
     return { name: (o?.name as string | undefined) ?? '', exists: Boolean(b) };
   });
   if (!me.exists) return { ok: false, status: 404, message: 'Booking not found or not active.' };
-  const outcome = await onMyWay(id, me.name.split(' ')[0] || 'Your inspector', m);
+  // Named only if the facts list them among the people customers may be told about.
+  const outcome = await onMyWay(id, shownName(me.name).split(' ')[0] || 'Your inspector', m);
   if (outcome === 'no_recipient') return { ok: false, status: 409, message: "They didn't agree to texts. Call them instead." };
   if (outcome === 'opted_out') return { ok: false, status: 409, message: 'They replied STOP to our texts. Call them instead.' };
   if (outcome === 'failed') return { ok: false, status: 502, message: "The text didn't go through. Call them instead." };

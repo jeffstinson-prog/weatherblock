@@ -4,12 +4,15 @@ import BookCall from '../components/BookCall.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import NextTimes from '../components/NextTimes.astro';
 import Icon from '../components/Icon.astro';
+import ReviewQuotes from '../components/ReviewQuotes.astro';
 import Stars from '../components/Stars.astro';
+import Work from '../components/Work.astro';
 import type { IconName } from '../icons/data';
 import { facts, formatDate, has, smsHref, telHref } from '../facts';
 import { getArticle, topArticles } from '../help/load';
 import { roofingContractor } from '../lib/schema-org';
 import { serviceMeta } from '../lib/services';
+import { quotesFor } from '../lib/reviews';
 
 const tel = telHref();
 const sms = smsHref();
@@ -20,6 +23,7 @@ const questions = topArticles().slice(0, 6);
 const insuranceAnswer = getArticle('insurance-pay');
 const nc2027 = getArticle('nc-2027-changes');
 const estimateOn = estimate.on;
+const quotes = showReviews ? quotesFor(null, 3) : [];
 
 // The headline is one of the business's own lines, one sentence to a line.
 const headline = facts.business.lines[1] ?? facts.business.name;
@@ -131,6 +135,45 @@ const trust: { icon: IconName; text: string }[] = [
     </div>
   </section>
 
+  <Work />
+
+  {showReviews && (
+    <section class="section tight" aria-labelledby="reviews-h">
+      <div class="wrap">
+        <div class="reviews">
+          <div class="reviews-score">
+            <p class="score" aria-hidden="true">{google.rating!.toFixed(1)}</p>
+            <Stars rating={google.rating!} size={26} />
+          </div>
+          <div class="reviews-copy">
+            <h2 id="reviews-h">{quotes.length > 0 ? 'What customers say' : 'Reviews'}</h2>
+            <p class="rating">
+              {google.rating!.toFixed(1)} stars on Google from {google.count} reviews
+              {google.asOf && <span class="muted"> as of {formatDate(google.asOf)}</span>}.
+            </p>
+            <p class="reviews-links">
+              <a class="more-link" href={google.url} rel="noopener">
+                Read them on Google
+                <Icon name="arrow-up-right" size={18} />
+              </a>
+              {has('credentials.registration.id') && (
+                <a class="more-link" href="/about/#check">
+                  Check us yourself
+                  <Icon name="arrow-right" size={18} />
+                </a>
+              )}
+            </p>
+          </div>
+        </div>
+        {quotes.length > 0 && (
+          <div class="reviews-quotes">
+            <ReviewQuotes quotes={quotes} />
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
   {estimateOn && (
     <section class="section" aria-labelledby="est-h">
       <div class="wrap">
@@ -176,38 +219,6 @@ const trust: { icon: IconName; text: string }[] = [
                 <circle cx="60" cy="210" r="4.5" />
               </g>
             </svg>
-          </div>
-        </div>
-      </div>
-    </section>
-  )}
-
-  {showReviews && (
-    <section class="section tight" aria-labelledby="reviews-h">
-      <div class="wrap">
-        <div class="reviews">
-          <div class="reviews-score">
-            <p class="score" aria-hidden="true">{google.rating!.toFixed(1)}</p>
-            <Stars rating={google.rating!} size={26} />
-          </div>
-          <div class="reviews-copy">
-            <h2 id="reviews-h">Reviews</h2>
-            <p class="rating">
-              {google.rating!.toFixed(1)} stars on Google from {google.count} reviews
-              {google.asOf && <span class="muted"> as of {formatDate(google.asOf)}</span>}.
-            </p>
-            <p class="reviews-links">
-              <a class="more-link" href={google.url} rel="noopener">
-                Read them on Google
-                <Icon name="arrow-up-right" size={18} />
-              </a>
-              {has('credentials.registration.id') && (
-                <a class="more-link" href="/about/#check">
-                  Check us yourself
-                  <Icon name="arrow-right" size={18} />
-                </a>
-              )}
-            </p>
           </div>
         </div>
       </div>
@@ -597,6 +608,9 @@ const trust: { icon: IconName; text: string }[] = [
   .reviews .rating {
     margin-bottom: 0.25rem;
     color: var(--ink-2);
+  }
+  .reviews-quotes {
+    margin-top: 1.25rem;
   }
   .reviews-links,
   .q-links {

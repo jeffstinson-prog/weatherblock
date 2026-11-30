@@ -91,13 +91,23 @@ At `/estimate/`. Someone enters their address and how to reach them, and the req
 
 At `/lp/<name>/`: one page per ad, built to get the lead. Four to start: `free-roof-inspection`, `roof-replacement`, `storm-damage` and `roof-repair`.
 
-- **One job.** The headline says what the ad said. The form (the same one as the estimate page) is on the first screen of a phone, with its button. No menu; the header has the logo and a way to call. Further down: the next open times (tap one to book), three steps, what you get, questions from the help center, and a closing button that goes back to the form. A bar with the button and Call follows on a phone once the form has scrolled away.
+- **One job.** The headline says what the ad said. The form (the same one as the estimate page) is on the first screen of a phone, with its button. No menu; the header has the logo and a way to call. Further down: the next open times (tap one to book), three reviews that fit the page, a job in two photos, three steps, what you get, questions from the help center, and a closing button that goes back to the form. A bar with the button and Call follows on a phone once the form has scrolled away.
 - **Only facts.** The words come from `facts.yaml` and the help center, and the house-rules check reads every landing page like any other page. No prices. The storm page says what we do and don't do about insurance.
 - **Kept out of search results** (`noindex`) and out of the sitemap: these pages meet only people who clicked an ad.
 - **Add or change a page** in `src/landing/pages.ts`: a headline, two sentences, the button's words, the reasons and which help answers to show.
 - **The links for ads** are in the owner app (More, Ad links), tagged for Google and for Facebook and Instagram: `/lp/storm-damage/?utm_source=google&utm_medium=cpc&utm_campaign=storm-damage`.
 - **Which ad brought a lead.** The site keeps the campaign tags (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`), the page they landed on, and the click ID an ad platform adds to its links (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`), on the visitor's phone for 30 days and with the request or booking once they send one. A Google ad click with no tag is still filed as Google ads. The owner app shows the campaign and the search words on each lead, and Reports breaks each source down by campaign: leads, booked, won, and money won.
 - **No tracking code.** The site loads nothing from Google or Facebook. When a lead is sent or a time is booked, the page announces it to itself (`wb:lead`), which is where a conversion tag would listen if the owners want one. Adding one changes the privacy page and the content security policy.
+
+## Job photos and reviews
+
+Real photos of our own jobs and customers' own words, both from `facts.yaml`. The first set came from the company's Google listing (November 29).
+
+- **Photos.** The files are in `src/assets/work/`, and each is listed under `photos` in `facts.yaml`: what it shows (`alt`), a short line under it (`caption`) and who said it can be shown (`homeownerOk`). Two photos of one job, one marked `during` and one `after`, show side by side. A file nobody listed, or a listed photo with no file, stops the build.
+- **Before adding a photo:** crop out or blur house numbers, license plates and other companies' signs. Save it without camera data, 1,200 pixels wide or more (a test fails if a photo still says where and when it was taken). A caption says only what the photo shows.
+- **Where they show.** The home page and the roof replacement page show them all; the ad landing pages show the during and after pairs. The build makes each photo in five sizes, in AVIF with JPEG behind it, and a photo loads only as it scrolls into view. No stock photos, anywhere.
+- **Reviews.** `reviews.google` holds the rating, the count, the date checked, the link that opens the reviews on Google, the listing itself (`listingUrl`, also in the page's data for search engines) and `quotes`: whole sentences from customers' Google reviews, nothing changed, first name and last initial, and no sentence about price. `about` says which pages a quote suits; the home page shows the first three, and each landing page the three that fit it best (`src/lib/reviews.ts`). A test checks that a quote on any page is word for word the one in the facts.
+- **Asking for a review.** `pipeline.reviewUrl` opens Google's "write a review" box for the listing. The thank-you after a roof job links to it.
 
 ## The assistant
 

@@ -12,7 +12,7 @@ import { facts, smsHref, telHref } from '../../facts';
 const props: PortalFacts = {
   businessName: facts.business.name,
   town: [facts.business.city, facts.business.state].filter(Boolean).join(', '),
-  team: facts.business.owners.map((o) => o.name),
+  team: facts.business.team.map((p) => p.name),
   phone: facts.contact.phone,
   phoneHref: telHref(),
   smsHref: smsHref(),

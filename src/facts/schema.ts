@@ -10,7 +10,12 @@ export const FactsSchema = z.strictObject({
     name: z.string().trim().min(1),
     shortName: text(),
     legalName: text(),
-    owners: z.array(z.strictObject({ name: z.string().trim().min(1), role: text() })).default([]),
+    // Who is behind the company, in one sentence. What the site says instead of naming anyone.
+    about: text(),
+    // The one number of years the site may state, and only as experience. Never as years in business.
+    experienceYears: z.number().int().positive().nullable().default(null),
+    // The only people the site and its messages may name to a customer.
+    team: z.array(z.strictObject({ name: z.string().trim().min(1) })).default([]),
     city: text(),
     state: text(),
     zip: text(),
@@ -56,10 +61,6 @@ export const FactsSchema = z.strictObject({
     insurance: z.strictObject({ liability: text(), workersComp: text() }),
     warranty: z.strictObject({ workmanship: text() }),
     certifications: z.array(z.string().trim().min(1)).default([]),
-    fortified: z.strictObject({
-      certified: z.boolean().default(false),
-      inProgress: z.boolean().default(false),
-    }),
     drone: z.strictObject({ part107: text() }),
   }),
   reviews: z.strictObject({
@@ -68,6 +69,19 @@ export const FactsSchema = z.strictObject({
       count: z.number().int().nonnegative().nullable().default(null),
       asOf: isoDate(),
       url: optionalUrl(),
+      listingUrl: optionalUrl(),
+      // Customers' own words, copied from their Google reviews: whole sentences, nothing changed.
+      quotes: z
+        .array(
+          z.strictObject({
+            name: z.string().trim().min(1).max(40),
+            // The stars that review gave.
+            stars: z.number().int().min(1).max(5),
+            about: z.array(z.enum(['replacement', 'repair', 'storm', 'inspection'])).default([]),
+            text: z.string().trim().min(20).max(420),
+          }),
+        )
+        .default([]),
     }),
   }),
   prices: z
@@ -105,15 +119,33 @@ export const FactsSchema = z.strictObject({
     notes: z.array(z.string().trim().min(1)).default([]),
   }),
   insuranceClaims: z.strictObject({ weDo: text(), youDo: text() }),
+  // Real photos of our own jobs. Each file is in src/assets/work/.
   photos: z
     .array(
       z.strictObject({
-        file: z.string().trim().min(1),
-        alt: z.string().trim().min(1),
+        file: z.string().regex(/^[a-z0-9-]+\.(jpg|png)$/, 'a file name like new-roof.jpg: small letters, numbers and dashes'),
+        // What the photo shows, for someone who can't see it.
+        alt: z.string().trim().min(10).max(220),
+        // The short line under the photo. It says only what the photo shows.
+        caption: text(),
+        // Two photos with the same job name are shown side by side: one "during", one "after".
+        job: text(),
+        stage: z.enum(['', 'during', 'after']).default(''),
+        // Who said the photo can be shown, and when. A photo without this can't be added.
         homeownerOk: z.string().trim().min(1),
       }),
     )
-    .default([]),
+    .default([])
+    .refine((list) => new Set(list.map((p) => p.file)).size === list.length, 'each photo file can be listed once')
+    .refine((list) => list.every((p) => !p.stage || p.job), 'a photo marked during or after needs a job name')
+    .refine(
+      (list) =>
+        [...new Set(list.filter((p) => p.job).map((p) => p.job))].every((job) => {
+          const stages = list.filter((p) => p.job === job).map((p) => p.stage);
+          return stages.length === 2 && stages.includes('during') && stages.includes('after');
+        }),
+      'a job needs exactly two photos: one during and one after',
+    ),
   texts: z.strictObject({ maxPerBooking: z.number().int().positive() }),
 });
 
@@ -121,10 +153,6 @@ export type FactsInput = z.infer<typeof FactsSchema>;
 
 /** Values computed from the facts, for use in text as {{derived.*}}. */
 export interface Derived {
-  /** "Justin Coffey and JT Stinson" */
-  ownerNames: string;
-  /** "Justin runs the crews." (one sentence per owner with a role) */
-  ownerRoles: string;
   /** "a free inspection" or "an inspection" */
   anInspection: string;
   /** "the free inspection" or "the inspection" */

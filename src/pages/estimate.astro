@@ -3,9 +3,11 @@ import Base from '../layouts/Base.astro';
 import BookCall from '../components/BookCall.astro';
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import ReviewQuotes from '../components/ReviewQuotes.astro';
 import EstimateApp from '../estimate/EstimateApp';
 import '../styles/booking.css';
 import { facts, has, smsHref, telHref } from '../facts';
+import { quotesFor } from '../lib/reviews';
 
 const e = facts.estimate;
 const d = facts.derived;
@@ -36,6 +38,8 @@ const ticks = [
   ...(inspection.deliverables ? [`You get ${inspection.deliverables}`] : []),
 ];
 const showReviews = has('reviews.google.url') && google.rating !== null && google.count !== null;
+// One customer's words next to the form: someone who had a roof replaced.
+const quote = showReviews ? quotesFor('replacement', 1) : [];
 ---
 
 {e.on ? (
@@ -81,6 +85,11 @@ const showReviews = has('reviews.google.url') && google.rating !== null && googl
             </ol>
           </div>
           <p class="talk">Your price is the one in your written estimate after {d.theInspection}.</p>
+          {quote.length > 0 && (
+            <div class="said">
+              <ReviewQuotes quotes={quote} />
+            </div>
+          )}
         </aside>
       </div>
     </div>
@@ -104,6 +113,10 @@ const showReviews = has('reviews.google.url') && google.rating !== null && googl
   }
   .talk-line a {
     font-weight: 650;
+  }
+  .said {
+    margin-top: 1.25rem;
+    font-size: var(--text-s);
   }
   .flow-side .steps {
     margin: 0;

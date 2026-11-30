@@ -1,0 +1,103 @@
+---
+// What customers wrote in their Google reviews, word for word, from facts.yaml.
+// Each card says whose words they are and where they came from. Renders nothing
+// when the facts hold no quotes.
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+import type { ReviewQuote } from '../lib/reviews';
+
+interface Props {
+  quotes: ReviewQuote[];
+}
+const { quotes } = Astro.props;
+---
+
+{quotes.length > 0 && (
+  <ul class="quotes">
+    {quotes.map((q) => (
+      <li>
+        <figure class="quote">
+          <p class="quote-stars">
+            <Stars rating={q.stars} size={18} />
+            <span class="visually-hidden">Rated {q.stars} out of 5.</span>
+          </p>
+          <blockquote>
+            <p>{q.text}</p>
+          </blockquote>
+          <figcaption>
+            <span class="quote-mark"><Icon name="quote" size={18} /></span>
+            <span>
+              <strong>{q.name}</strong>
+              <span class="quote-from">Google review</span>
+            </span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .quotes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--card);
+    box-shadow: var(--shadow-1);
+  }
+  .quote-stars {
+    margin: 0 0 0.75rem;
+    line-height: 1;
+  }
+  blockquote {
+    flex: 1;
+    margin: 0;
+  }
+  blockquote p {
+    margin: 0;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.1rem;
+    font-size: var(--text-s);
+    line-height: 1.3;
+  }
+  .quote-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--link);
+    flex: none;
+  }
+  figcaption strong {
+    display: block;
+  }
+  .quote-from {
+    display: block;
+    color: var(--muted);
+  }
+  @media (min-width: 48rem) {
+    .quotes {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 1.25rem;
+    }
+  }
+</style>

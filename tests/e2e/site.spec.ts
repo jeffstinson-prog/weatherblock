@@ -38,6 +38,59 @@ for (const path of pages) {
   });
 }
 
+test('the home page shows our own job photos and what customers wrote', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+
+  // A job in two photos, then three more. Each is a real picture with a description.
+  const work = page.locator('section', { has: page.getByRole('heading', { name: 'A few of our roofs' }) });
+  await expect(work.getByText('During', { exact: true })).toBeAttached();
+  await expect(work.getByText('After', { exact: true })).toBeAttached();
+  const photos = work.getByRole('img');
+  await expect(photos).toHaveCount(5);
+  for (const photo of await photos.all()) {
+    // Photos load as they come into view, so the top of the page stays fast.
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect((await photo.getAttribute('alt'))!.length).toBeGreaterThan(30);
+    // No wider than its frame, and not stretched.
+    const fits = await photo.evaluate((img: HTMLImageElement) => {
+      const box = img.getBoundingClientRect();
+      return Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.02 && box.right <= window.innerWidth;
+    });
+    expect(fits).toBe(true);
+  }
+
+  // Three reviews in the customers' own words, and the way to read the rest on Google.
+  const said = page.locator('section', { has: page.getByRole('heading', { name: 'What customers say' }) });
+  await expect(said.locator('figure.quote')).toHaveCount(3);
+  await expect(said.locator('figure.quote').first()).toContainText('Amberlee P.');
+  await expect(said.locator('figure.quote').first()).toContainText('Rated 5 out of 5.');
+  await expect(said.getByRole('link', { name: 'Read them on Google' })).toHaveAttribute('href', /^https:\/\/search\.google\.com\/local\/reviews\?placeid=/);
+
+  await expectNoSideScroll(page);
+  await expectAccessible(page);
+  expect(errors).toEqual([]);
+});
+
+test('the about page says who is behind the company in one sentence, and names nobody', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.locator('.who')).toContainText(
+    'WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.',
+  );
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/Coffey|Stinson|runs the crews/);
+  expect(text).not.toMatch(/fortified/i);
+  // The public record and the reviews to check for yourself are still there.
+  await expect(page.getByRole('heading', { name: 'Check us yourself' })).toBeVisible();
+  // The help answer and the ad landing pages say the same thing.
+  await page.goto('/help/who-we-are/');
+  await expect(page.locator('main')).toContainText('owned and operated by a respected local builder and development company');
+  await page.goto('/lp/roof-repair/');
+  await expect(page.locator('.lp-points')).toContainText('a combined 25 years of experience');
+  expect(await page.locator('main').innerText()).not.toMatch(/Coffey|Stinson/);
+});
+
 test('menu opens and every link in it works', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone menu only');
   await page.goto('/');
@@ -106,6 +159,8 @@ test('home page has RoofingContractor structured data', async ({ page }) => {
   expect(data['@type']).toBe('RoofingContractor');
   expect(data.telephone).toBe('+19104441849');
   expect(data.aggregateRating).toBeUndefined();
+  // The Google listing, so search engines know the site and the listing are one business.
+  expect(data.sameAs).toEqual([expect.stringMatching(/^https:\/\/www\.google\.com\/maps\?cid=\d+$/)]);
 });
 
 test('the site stays light when the phone is set to dark mode', async ({ browser }) => {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { facts, has, copyrightLine } from '../../src/facts';
+import { facts, has, copyrightLine, shownName } from '../../src/facts';
 import { parseFacts, FactsError } from '../../src/facts/parse';
 
 const yamlText = readFileSync(new URL('../../facts.yaml', import.meta.url), 'utf8');
@@ -16,8 +16,6 @@ describe('facts.yaml', () => {
     expect(has('credentials.license.number')).toBe(false);
     expect(has('credentials.warranty.workmanship')).toBe(false);
     expect(has('contact.phone')).toBe(true);
-    expect(has('credentials.fortified.certified')).toBe(false);
-    expect(has('credentials.fortified.inProgress')).toBe(true);
   });
 
   it('fills placeholders inside fact values', () => {
@@ -25,10 +23,21 @@ describe('facts.yaml', () => {
     expect(facts.financing.disclosure).not.toContain('{{');
   });
 
-  it('derives owner and inspection wording', () => {
-    expect(facts.derived.ownerNames).toBe('Justin Coffey and JT Stinson');
-    expect(facts.derived.ownerRoles).toBe('Justin runs the crews.');
+  it('derives the inspection wording', () => {
     expect(facts.derived.bookLabel).toBe('Book a free inspection');
+  });
+
+  it('says who is behind the company in one sentence, without naming the owners', () => {
+    expect(facts.business.about).toBe(
+      'WeatherBlock Roofing is owned and operated by a respected local builder and development company with a combined 25 years of experience.',
+    );
+    expect(facts.business.about).not.toMatch(/Justin|Coffey|Stinson/);
+    // Take the years figure away and the sentence that needs it is hidden, not left half said.
+    const none = parseFacts(yamlText.replace('experienceYears: 25', 'experienceYears: null'));
+    expect(none.business.about).toBe('');
+    // A renamed business carries through.
+    const renamed = parseFacts(yamlText.replace('name: WeatherBlock Roofing #', 'name: Harbor Roof Co #'));
+    expect(renamed.business.about).toMatch(/^Harbor Roof Co is owned and operated by /);
   });
 
   it('names the estimate page for what it gives: free, and "instant" only when it shows a ballpark', () => {
@@ -50,6 +59,24 @@ describe('facts.yaml', () => {
     const paid = parseFacts(yamlText.replace('  free: true', '  free: false'));
     expect(paid.derived.estimateName).toBe('Estimate');
     expect(paid.derived.bookEstimateLabel).toBe('Book my estimate');
+  });
+
+  it('names one person to customers, and nobody else', () => {
+    expect(facts.business.team.map((p) => p.name)).toEqual(['Justin Coffey']);
+    // A text or an email carries the sender's name only if the facts list them.
+    expect(shownName('Justin Coffey')).toBe('Justin Coffey');
+    expect(shownName('justin')).toBe('Justin Coffey');
+    expect(shownName('JT Stinson')).toBe('');
+    expect(shownName('Justin Smith')).toBe('');
+    expect(shownName('Someone New')).toBe('');
+    expect(shownName('')).toBe('');
+  });
+
+  it('says nothing about certifications or roof grants', () => {
+    expect(facts.credentials.certifications).toEqual([]);
+    expect(yamlText).not.toMatch(/^\s*fortified:/m);
+    // A FORTIFIED fact can't be added back by accident: the facts file refuses it.
+    expect(() => parseFacts(yamlText.replace('  certifications: []', '  certifications: []\n  fortified:\n    certified: false'))).toThrow(FactsError);
   });
 
   it('footer line uses the legal name and the year', () => {

@@ -13,6 +13,23 @@ export function copyrightLine(year = new Date().getFullYear()): string {
   return `© ${year} ${holder}`;
 }
 
+/**
+ * A team member's name as a customer may see it. Only the people listed under
+ * business.team in facts.yaml are ever named to a customer; for anyone else this is blank,
+ * and the caller says "Your inspector" or signs with the business name instead.
+ * "Justin" matches "Justin Coffey"; a different last name does not.
+ */
+export function shownName(fullName: string): string {
+  const [first = '', ...rest] = fullName.trim().toLowerCase().split(/\s+/);
+  const last = rest.join(' ');
+  if (!first) return '';
+  const match = facts.business.team.find((p) => {
+    const [pFirst = '', ...pRest] = p.name.toLowerCase().split(/\s+/);
+    return pFirst === first && (!last || pRest.join(' ') === last);
+  });
+  return match?.name ?? '';
+}
+
 /** Plain phone link, e.g. tel:+19104441849 */
 export function telHref(): string {
   return facts.contact.phoneE164 ? `tel:${facts.contact.phoneE164}` : '';

@@ -59,6 +59,38 @@ for (const slug of SLUGS) {
   });
 }
 
+test('a landing page backs its promise with reviews that fit it and photos of a real job', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/lp/roof-repair/');
+  // The repair page leads with the customer who had a leak.
+  const said = page.locator('section', { has: page.getByRole('heading', { name: 'What customers say' }) });
+  const quotes = said.locator('figure.quote');
+  await expect(quotes).toHaveCount(3);
+  await expect(quotes.first()).toContainText('My roof had a big leak in the living room');
+  await expect(quotes.first()).toContainText('Google review');
+  // Reading the rest opens Google in a new tab, so the form stays where it is.
+  const link = said.getByRole('link', { name: /Read them on Google/ });
+  await expect(link).toHaveAttribute('href', /^https:\/\/search\.google\.com\/local\/reviews\?placeid=/);
+  await expect(link).toHaveAttribute('target', '_blank');
+
+  // One job in two photos: the tear-off, then the new roof.
+  const work = page.locator('section', { has: page.getByRole('heading', { name: 'One of our roofs' }) });
+  const photos = work.getByRole('img');
+  await expect(photos).toHaveCount(2);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
+  await expect(work.getByText('The same house with its new roof.')).toBeVisible();
+
+  // A page about new roofs leads with a customer who got one.
+  await page.goto('/lp/roof-replacement/');
+  await expect(page.locator('figure.quote').first()).toContainText('Amberlee P.');
+  await expectAccessible(page);
+  await expectNoSideScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test('an ad click becomes a lead, filed under the ad with its click ID', async ({ page }, testInfo) => {
   const errors = watchErrors(page);
   const number = mobile(testInfo, 1);

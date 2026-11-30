@@ -8,6 +8,7 @@ Keys and passwords go into Netlify or Supabase, pasted in by you. Never paste th
 | --- | --- | --- |
 | 0. Site address | Done November 24 | |
 | 1. Email | Confirmations to customers, and an email to you for every booking and estimate request | 20 minutes, plus up to an hour for a check |
+| 1b. Your own email | Mail you write from info@ reaches inboxes, not spam | 15 minutes |
 | 2. Sign-in email | The 6-digit code you sign in to the owner app with | 10 minutes |
 | 3. Owners | You and Justin in the owner app | 10 minutes |
 | 4. Texts | Texts to customers who ask for them, and to you | 30 minutes of forms, then a few days for approval |
@@ -67,6 +68,44 @@ Good to know:
 - Emails come from "WeatherBlock Roofing" at bookings@weatherblockroofingnc.com. Replies go to info@weatherblockroofingnc.com.
 - From now on the site emails whatever address is typed. When you test, use your own.
 - Resend's free plan sends 100 emails a day. A booking uses about 4 (the confirmation, an alert to each of you, a reminder), so that covers about 25 bookings a day. If the storm brings more, upgrade to Resend's Pro plan before it hits (about $20 a month; check the price in Resend). Once the day's 100 are used, nothing is emailed until the next day.
+
+## Step 1b. Email you write from info@, so it doesn't land in spam (15 minutes)
+
+Step 1 covers the emails the website sends. This covers the ones you and Justin write from info@weatherblockroofingnc.com in Google Workspace. Checked November 29: the domain has no record saying Google may send its mail, and no signature. Gmail, Yahoo and Outlook treat mail like that as suspect. Two records fix it.
+
+**Record 1: SPF (says Google may send mail for the domain)**
+
+1. Go to **app.netlify.com**. In the left menu, click **Domains**, then **weatherblockroofingnc.com**.
+2. Find **DNS records** and click **Add new record**.
+   - **Record type**: `TXT`
+   - **Name**: `@`
+   - **Value**: `v=spf1 include:_spf.google.com ~all`
+   - Leave **TTL** as it is, and click **Save**.
+
+   Leave the other records alone, including the one that starts `google-site-verification`.
+
+**Record 2: DKIM (signs each email, so nobody can fake your address)**
+
+3. Go to **admin.google.com** and sign in as info@weatherblockroofingnc.com.
+4. Open the menu (top left), then **Apps**, **Google Workspace**, **Gmail**, **Authenticate email**.
+5. Pick `weatherblockroofingnc.com`, click **Generate new record**, choose **2048** and leave the prefix as `google`. Click **Generate**.
+6. Google shows a name (`google._domainkey`) and a long value that starts `v=DKIM1`. Keep the tab open.
+7. Back in Netlify's **DNS records**, click **Add new record**.
+   - **Record type**: `TXT`
+   - **Name**: `google._domainkey`
+   - **Value**: copy Google's whole value and paste it. Don't retype it.
+   - Click **Save**. If Netlify won't take a value that long, go back to Google, generate a **1024** record instead, and paste that one.
+8. Wait 10 minutes. In the Google tab, click **Start authentication**. It should change to "Authenticating email with DKIM". If it says the record isn't there yet, wait an hour and click again.
+
+**Check it**
+
+9. From info@, send an email to a personal Gmail address. Open it there, tap the three dots, then **Show original**. SPF, DKIM and DMARC should each say **PASS**.
+
+Good to know:
+
+- Only one SPF record can sit at `@`. If you later send from another service at this address, its name is added inside this record, not as a second one.
+- After a couple of weeks of PASS, the `_dmarc` record can go from `p=none` to `p=quarantine`, which tells other mail systems to distrust anything faking your address. I'll remind you.
+- Records aside: write from info@ the way you would to a neighbor. Mail people asked for, short, with your name and phone number at the bottom, and no link shorteners. That, and people replying to you, is what keeps an address out of spam.
 
 ## Step 2. The owner app's sign-in email (10 minutes, after step 1)
 
